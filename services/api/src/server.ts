@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import fs from 'fs';
 import path from 'path';
 import { ENV } from './config/env.js';
 import { db } from './shared/mockDb.js';
@@ -117,6 +118,27 @@ app.get('/api/organisations', (req, res) => {
 app.get('/api/permissions', (req, res) => {
   res.json(db.permissions);
 });
+
+// Serve built Vite/React frontend static assets & SPA fallback (Hostinger / unified Node.js hosting)
+const frontendDistCandidates = [
+  path.resolve(process.cwd(), 'apps/web/dist'),
+  path.resolve(__dirname, '../../../apps/web/dist'),
+  path.resolve(__dirname, 'dist')
+];
+const frontendDistPath = frontendDistCandidates.find((dir) =>
+  fs.existsSync(path.join(dir, 'index.html'))
+);
+
+if (frontendDistPath) {
+  app.use(express.static(frontendDistPath));
+
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path === '/health') {
+      return next();
+    }
+    res.sendFile(path.join(frontendDistPath, 'index.html'));
+  });
+}
 
 // Global Error Handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
