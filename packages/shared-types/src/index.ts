@@ -155,6 +155,11 @@ export interface Plot {
   farmerName: string;
   plotCode: string;
   areaHa: number;
+  excludedAreaHa?: number;
+  excludedAreaType?: string;
+  netEligibleAreaHa?: number;
+  overlapDetected?: boolean;
+  gpsAccuracyMeters?: number;
   cropSeason?: string;
   currentCrop?: string;
   status: 'ACTIVE' | 'INACTIVE' | 'PENDING_REVIEW';
@@ -446,5 +451,6 @@ export interface AiAgronomicAdvisory {
 
 export * from './remoteSensingCalculations.js';
 export * from './tnPattaChittaData.js';
+export * from './vegetationZoning.js';
 
 

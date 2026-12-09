@@ -28,7 +28,8 @@ import {
   TnTaluk,
   TnVillage,
   PattaChittaRecord,
-  Plot
+  Plot,
+  computePlotVegetationZones
 } from '@enviwrap/shared-types';
 import { fetchApi } from '../services/apiClient.js';
 
@@ -92,9 +93,17 @@ export const PattaChittaGisModal: React.FC<PattaChittaGisModalProps> = ({
     setSelectedVillageId(t.villages[0]?.id || '');
   };
 
-  // Initialize Map
+  // Initialize or clean up Map on modal open/close
   useEffect(() => {
-    if (!isOpen || !mapContainerRef.current) return;
+    if (!isOpen) {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        layerGroupRef.current = null;
+      }
+      return;
+    }
+    if (!mapContainerRef.current) return;
 
     if (!mapInstanceRef.current) {
       const map = L.map(mapContainerRef.current, {
@@ -105,7 +114,6 @@ export const PattaChittaGisModal: React.FC<PattaChittaGisModalProps> = ({
 
       L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-      // High-resolution satellite basemap
       L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         {
@@ -114,7 +122,6 @@ export const PattaChittaGisModal: React.FC<PattaChittaGisModalProps> = ({
         }
       ).addTo(map);
 
-      // Labels & administrative boundaries
       L.tileLayer(
         'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
         { maxZoom: 19 }
@@ -122,6 +129,7 @@ export const PattaChittaGisModal: React.FC<PattaChittaGisModalProps> = ({
 
       mapInstanceRef.current = map;
       layerGroupRef.current = L.layerGroup().addTo(map);
+      setTimeout(() => map.invalidateSize(), 180);
     }
   }, [isOpen]);
 
@@ -196,9 +204,9 @@ export const PattaChittaGisModal: React.FC<PattaChittaGisModalProps> = ({
       let fillOpacity = 0.45;
 
       if (activeLayer === 'NDVI') {
-        fillColor = '#059669';
-        strokeColor = '#10b981';
-        fillOpacity = 0.65;
+        fillColor = '#16a34a';
+        strokeColor = '#ffffff';
+        fillOpacity = 0.12;
       } else if (activeLayer === 'MOISTURE') {
         fillColor = '#0284c7';
         strokeColor = '#38bdf8';
@@ -231,6 +239,31 @@ export const PattaChittaGisModal: React.FC<PattaChittaGisModalProps> = ({
       `);
 
       layer.addLayer(polygon);
+
+      if (activeLayer === 'NDVI') {
+        const veg = computePlotVegetationZones(
+          {
+            id: rec.fullSurveyRef || rec.pattaNumber,
+            plotCode: rec.fullSurveyRef || `PATTA-${rec.pattaNumber}`,
+            boundary: rec.boundary
+          },
+          5
+        );
+        veg.zones.forEach(zone => {
+          const zPoly = L.polygon(zone.coords, {
+            color: zone.strokeColor,
+            weight: 1,
+            opacity: 0.75,
+            fillColor: zone.fillColor,
+            fillOpacity: 0.65
+          });
+          zPoly.bindTooltip(
+            `<div style="font-size:11px;font-weight:600;"><b>${zone.label}</b><br/>NDVI: ${zone.ndvi} &bull; Yield: ${zone.estimatedYieldTha} t/ha</div>`,
+            { sticky: true }
+          );
+          layer.addLayer(zPoly);
+        });
+      }
 
       // Render FMB lines if activeLayer is FMB_VECTORS
       if (activeLayer === 'FMB_VECTORS' && rec.fmbLines) {
@@ -620,7 +653,7 @@ ${activeRecord.fmbLines.map((l, i) => `வரிசை #${i + 1}: வகை=${l.
           {/* LEFT: Leaflet High-Res Satellite + FMB Overlay */}
           <div className="lg:col-span-7 relative h-full bg-slate-900 flex flex-col border-r border-slate-200">
             {/* Map Top Floating Toolbar */}
-            <div className="absolute top-3 left-3 right-3 z-10 flex items-center justify-between pointer-events-none">
+            <div className="absolute top-3 left-3 right-3 z-[500] flex items-center justify-between pointer-events-none">
               <div className="pointer-events-auto bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-700 shadow-md text-xs text-white flex items-center gap-2">
                 <Satellite className="w-3.5 h-3.5 text-cyan-400" />
                 <span className="font-bold">{activeRecord?.fullSurveyRef || 'SF No. 184/1A'}</span>
@@ -676,7 +709,7 @@ ${activeRecord.fmbLines.map((l, i) => `வரிசை #${i + 1}: வகை=${l.
 
             {/* Bottom floating measurement info */}
             {activeRecord && (
-              <div className="absolute bottom-3 left-3 right-3 z-10 pointer-events-none flex items-center justify-between">
+              <div className="absolute bottom-3 left-3 right-3 z-[500] pointer-events-none flex items-center justify-between">
                 <div className="pointer-events-auto bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl border border-emerald-500 shadow-lg text-xs text-slate-800 flex items-center gap-3">
                   <div>
                     <span className="text-[10px] text-slate-500 block font-bold">பரப்பளவு (Extent)</span>

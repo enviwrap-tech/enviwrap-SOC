@@ -22,7 +22,7 @@ import {
   ChevronRight,
   Filter
 } from 'lucide-react';
-import { Plot, CadastralLandDetails } from '@enviwrap/shared-types';
+import { Plot, CadastralLandDetails, computePlotVegetationZones } from '@enviwrap/shared-types';
 
 interface FieldSatelliteModalProps {
   isOpen: boolean;
@@ -51,7 +51,7 @@ export const FieldSatelliteModal: React.FC<FieldSatelliteModalProps> = ({
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
 
   const [selectedPlotId, setSelectedPlotId] = useState<string>(plots[0]?.id || 'plot-001');
-  const [activeLayer, setActiveLayer] = useState<'SATELLITE' | 'NDVI' | 'MOISTURE' | 'CADASTRAL_GRID'>('SATELLITE');
+  const [activeLayer, setActiveLayer] = useState<'SATELLITE' | 'NDVI' | 'MOISTURE' | 'CADASTRAL_GRID'>('NDVI');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedVillageFilter, setSelectedVillageFilter] = useState('ALL');
   const [showCertificatePreview, setShowCertificatePreview] = useState(false);
@@ -113,20 +113,27 @@ export const FieldSatelliteModal: React.FC<FieldSatelliteModalProps> = ({
     return matchesSearch && matchesVillage;
   });
 
-  // Initialize or update Map
+  // Initialize or clean up Map cleanly on modal open/close
   useEffect(() => {
-    if (!isOpen || !mapContainerRef.current) return;
+    if (!isOpen) {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        layerGroupRef.current = null;
+      }
+      return;
+    }
+    if (!mapContainerRef.current) return;
 
     if (!mapInstanceRef.current) {
       const map = L.map(mapContainerRef.current, {
         center: ANNUR_COORDINATES,
-        zoom: 15,
+        zoom: 16,
         zoomControl: false
       });
 
       L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-      // High-resolution ESRI World Imagery
       L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         {
@@ -135,7 +142,6 @@ export const FieldSatelliteModal: React.FC<FieldSatelliteModalProps> = ({
         }
       ).addTo(map);
 
-      // High precision cartographic boundaries and labels
       L.tileLayer(
         'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
         { maxZoom: 19 }
@@ -143,6 +149,7 @@ export const FieldSatelliteModal: React.FC<FieldSatelliteModalProps> = ({
 
       mapInstanceRef.current = map;
       layerGroupRef.current = L.layerGroup().addTo(map);
+      setTimeout(() => map.invalidateSize(), 180);
     }
 
     const map = mapInstanceRef.current;
@@ -151,34 +158,32 @@ export const FieldSatelliteModal: React.FC<FieldSatelliteModalProps> = ({
 
     layerGroup.clearLayers();
 
-    const colors = ['#10b981', '#06b6d4', '#f59e0b', '#8b5cf6', '#ec4899'];
     const allLatLngs: L.LatLngExpression[] = [];
 
-    plots.forEach((plot, index) => {
-      const isSelected = plot.id === selectedPlotId;
-      const baseColor = colors[index % colors.length];
+    plots.forEach(plot => {
+      const isSelected = plot.id === (selectedPlot?.id || selectedPlotId);
+      const veg = computePlotVegetationZones(plot, 5);
+      const baseColor =
+        veg.dominantTier === 'HIGH' ? '#22c55e' : veg.dominantTier === 'LOW' ? '#f97316' : '#ef4444';
 
-      // Coordinate format in GeoJSON: [ [ [lng, lat], ... ] ] -> Leaflet needs [lat, lng]
       if (plot.boundary?.coordinates?.[0]) {
         const latLngs = plot.boundary.coordinates[0].map(([lng, lat]) => [lat, lng] as [number, number]);
         latLngs.forEach(ll => allLatLngs.push(ll));
 
-        // Styling based on layer toggle
         let fillColor = baseColor;
-        let fillOpacity = isSelected ? 0.6 : 0.35;
+        let fillOpacity = isSelected ? 0.14 : 0.32;
         let strokeColor = isSelected ? '#ffffff' : baseColor;
-        let weight = isSelected ? 3.5 : 2;
+        let weight = isSelected ? 3 : 2;
 
-        if (activeLayer === 'NDVI') {
-          fillColor = '#10b981';
-          fillOpacity = isSelected ? 0.75 : 0.55;
-        } else if (activeLayer === 'MOISTURE') {
+        if (activeLayer === 'MOISTURE') {
           fillColor = '#0284c7';
-          fillOpacity = isSelected ? 0.7 : 0.5;
+          fillOpacity = isSelected ? 0.65 : 0.45;
         } else if (activeLayer === 'CADASTRAL_GRID') {
           fillColor = '#f59e0b';
-          fillOpacity = isSelected ? 0.5 : 0.25;
+          fillOpacity = isSelected ? 0.45 : 0.25;
           strokeColor = '#eab308';
+        } else if (activeLayer === 'SATELLITE') {
+          fillOpacity = isSelected ? 0.18 : 0.28;
         }
 
         const polygon = L.polygon(latLngs, {
@@ -193,18 +198,22 @@ export const FieldSatelliteModal: React.FC<FieldSatelliteModalProps> = ({
           ? `<div style="margin-top: 5px; padding: 6px 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 11px;">
                <div><b>Patta No:</b> ${cad.pattaNumber} &bull; <b>Survey No:</b> ${cad.surveyNumber}</div>
                <div><b>Village:</b> ${cad.revenueVillage} &bull; <b>Taluk:</b> ${cad.taluk}</div>
-               <div><b>Assembly No:</b> ${cad.assemblyConstituency}</div>
              </div>`
           : `<div style="font-size: 11px; color: #64748b;">Annur Taluk, Coimbatore</div>`;
 
         polygon.bindPopup(`
-          <div style="font-family: sans-serif; font-size: 12px; line-height: 1.4; max-width: 250px;">
+          <div style="font-family: sans-serif; font-size: 12px; line-height: 1.4; max-width: 260px;">
             <div style="font-weight: 800; color: #0f172a; font-size: 13px;">${plot.plotCode}</div>
-            <div style="color: #047857; font-weight: 600;">${plot.currentCrop || 'Farmland'} &bull; ${(plot.areaHa * 2.471).toFixed(1)} Acres</div>
+            <div style="color: #047857; font-weight: 600;">${plot.currentCrop || 'Farmland'} &bull; ${plot.areaHa.toFixed(2)} Ha (${(plot.areaHa * 2.471).toFixed(2)} Acres)</div>
             <div><b>Farmer:</b> ${plot.farmerName}</div>
             ${cadPopup}
-            <div style="margin-top: 6px; padding: 3px 6px; background: #ecfdf5; border-radius: 4px; color: #047857; font-weight: 700; font-size: 11px;">
-              ✓ Sentinel-2 Calibrated &bull; Annur CBE
+            <div style="margin-top: 6px; padding: 4px 6px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 11px;">
+              <div><b>Mean NDVI:</b> ${veg.meanNdvi} &bull; <b>Est. Yield:</b> ${veg.estimatedYieldTha} t/ha</div>
+              <div style="font-size: 10px; margin-top: 2px;">
+                <span style="color:#15803d;font-weight:700;">● High ${veg.highYieldPct}%</span> &bull;
+                <span style="color:#c2410c;font-weight:700;">● Low ${veg.lowYieldPct}%</span> &bull;
+                <span style="color:#b91c1c;font-weight:700;">● Poor ${veg.poorYieldPct}%</span>
+              </div>
             </div>
           </div>
         `);
@@ -215,7 +224,29 @@ export const FieldSatelliteModal: React.FC<FieldSatelliteModalProps> = ({
 
         layerGroup.addLayer(polygon);
 
-        // Center markers with Survey Number label
+        // Render Green (Higher Yield) / Orange (Lower Yield) / Red (Very Poor Yield) cells inside chosen plot
+        if (isSelected && activeLayer === 'NDVI') {
+          veg.zones.forEach(zone => {
+            const zPoly = L.polygon(zone.coords, {
+              color: zone.strokeColor,
+              weight: 1,
+              opacity: 0.75,
+              fillColor: zone.fillColor,
+              fillOpacity: 0.65
+            });
+            zPoly.bindTooltip(
+              `<div style="font-size:11px;font-weight:600;">
+                 <b>${zone.label}</b><br/>NDVI: ${zone.ndvi} &bull; Est. Yield: ${zone.estimatedYieldTha} t/ha
+               </div>`,
+              { sticky: true }
+            );
+            layerGroup.addLayer(zPoly);
+          });
+
+          L.polygon(latLngs, { color: '#ffffff', weight: 2.8, fill: false, interactive: false }).addTo(layerGroup);
+        }
+
+        // Center label
         if (latLngs.length > 0) {
           const centerLat = latLngs.reduce((sum, p) => sum + p[0], 0) / latLngs.length;
           const centerLng = latLngs.reduce((sum, p) => sum + p[1], 0) / latLngs.length;
@@ -248,9 +279,9 @@ export const FieldSatelliteModal: React.FC<FieldSatelliteModalProps> = ({
     // Center on selected plot or Annur basin
     if (selectedPlot?.boundary?.coordinates?.[0]) {
       const selectedLatLngs = selectedPlot.boundary.coordinates[0].map(([lng, lat]) => [lat, lng] as [number, number]);
-      map.flyToBounds(L.latLngBounds(selectedLatLngs), { padding: [80, 80], duration: 1.2 });
+      map.flyToBounds(L.latLngBounds(selectedLatLngs), { padding: [70, 70], duration: 0.8, maxZoom: 17 });
     } else if (allLatLngs.length > 0) {
-      map.fitBounds(L.latLngBounds(allLatLngs), { padding: [40, 40] });
+      map.fitBounds(L.latLngBounds(allLatLngs), { padding: [40, 40], maxZoom: 16 });
     }
   }, [isOpen, plots, selectedPlotId, activeLayer]);
 
@@ -402,7 +433,7 @@ Verifier:                    ${currentUser?.firstName || 'Chief'} ${currentUser?
           {/* Left: Interactive Satellite Map */}
           <div className="lg:col-span-8 relative flex flex-col h-full bg-slate-950 border-r border-slate-800">
             {/* Top Toolbar overlay */}
-            <div className="absolute top-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div className="absolute top-4 left-4 right-4 z-[500] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
               {/* Presets Selector */}
               <div className="pointer-events-auto flex items-center gap-1.5 bg-slate-900/90 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-slate-700/80 shadow-lg text-xs overflow-x-auto max-w-full">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
@@ -477,21 +508,20 @@ Verifier:                    ${currentUser?.firstName || 'Chief'} ${currentUser?
             {/* Map Canvas */}
             <div ref={mapContainerRef} className="w-full h-full z-0 cursor-grab active:cursor-grabbing" />
 
-            {/* Bottom Floating Telemetry Bar */}
-            <div className="absolute bottom-4 left-4 right-4 z-10 pointer-events-none flex items-center justify-between gap-3">
-              <div className="pointer-events-auto bg-slate-950/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-700/80 shadow-lg text-xs flex items-center gap-3">
+            {/* Bottom Floating Telemetry & Yield Color Legend */}
+            <div className="absolute bottom-4 left-4 right-4 z-[500] pointer-events-none flex flex-wrap items-center justify-between gap-2">
+              <div className="pointer-events-auto bg-slate-950/92 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-700/80 shadow-lg text-xs flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                  <span className="font-bold text-slate-200">Center:</span>
-                  <span className="font-mono text-cyan-300">11.2336° N, 77.1332° E</span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                  <span className="font-bold text-green-300">Green: Higher Yield</span>
                 </div>
-                <div className="h-4 w-px bg-slate-700 hidden sm:block"></div>
-                <div className="text-slate-400 hidden sm:block">
-                  Taluk: <span className="text-slate-200 font-semibold">Annur</span> &bull; Dist: <span className="text-slate-200 font-semibold">Coimbatore</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                  <span className="font-bold text-orange-300">Orange: Lower Yield</span>
                 </div>
-                <div className="h-4 w-px bg-slate-700 hidden md:block"></div>
-                <div className="text-slate-400 font-mono text-[11px] hidden md:block">
-                  WGS-84 Datum &bull; TN Revenue Grid
+                <div className="flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                  <span className="font-bold text-red-300">Red: Very Poor Yield</span>
                 </div>
               </div>
 

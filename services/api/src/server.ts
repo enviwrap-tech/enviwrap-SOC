@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { ENV } from './config/env.js';
 import { db } from './shared/mockDb.js';
+import { bootstrapPostgresEnterprise } from './shared/postgresDb.js';
 import { authRouter } from './modules/auth/authRouter.js';
 import { programmeRouter } from './modules/programmes/programmeRouter.js';
 import { farmerRouter } from './modules/farmers/farmerRouter.js';
@@ -149,6 +150,7 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 export { app };
 
 if (!process.env.VERCEL && process.env.NODE_ENV?.trim() !== 'test') {
+  bootstrapPostgresEnterprise().catch(() => {});
   app.listen(ENV.PORT, () => {
     console.log(`🚀 ENVIWRAP API Service running on http://localhost:${ENV.PORT}`);
   });

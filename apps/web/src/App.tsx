@@ -2094,6 +2094,7 @@ export function App() {
       <PlotModal
         isOpen={isPlotModalOpen}
         farmers={farmers}
+        existingPlots={plots}
         onClose={() => setIsPlotModalOpen(false)}
         onSubmit={handleRegisterPlot}
       />

@@ -2,7 +2,9 @@ import { Router } from 'express';
 import {
   checkPostgresStatus,
   configurePostgresConnection,
-  initializePostgresDdl
+  getPostgresTableStats,
+  initializePostgresDdl,
+  syncEnterpriseStoreToPostgres
 } from '../../shared/postgresDb.js';
 
 export const databaseRouter = Router();
@@ -13,6 +15,12 @@ databaseRouter.get('/status', async (req, res) => {
   return res.json(status);
 });
 
+// Get Per-Table Row Counts
+databaseRouter.get('/tables', async (req, res) => {
+  const tables = await getPostgresTableStats();
+  return res.json({ tables });
+});
+
 // Configure / Update PostgreSQL Connection String dynamically
 databaseRouter.post('/configure', async (req, res) => {
   const { connectionString } = req.body;
@@ -21,15 +29,36 @@ databaseRouter.post('/configure', async (req, res) => {
   }
 
   const updatedStatus = await configurePostgresConnection(connectionString);
-  if (updatedStatus.isConnected) {
-    await initializePostgresDdl();
-  }
-
   return res.json(updatedStatus);
 });
 
-// Explicit DDL Schema initialization
+// Explicit DDL Schema initialization + initial seed sync
 databaseRouter.post('/init-schema', async (req, res) => {
   const success = await initializePostgresDdl();
-  return res.json({ success, message: success ? 'PostgreSQL schema initialized successfully' : 'PostgreSQL standby active' });
+  let syncedRecords = 0;
+  if (success) {
+    const syncRes = await syncEnterpriseStoreToPostgres();
+    syncedRecords = syncRes.syncedRecords;
+  }
+  return res.json({
+    success,
+    syncedRecords,
+    message: success
+      ? `PostgreSQL 18-table schema initialized & ${syncedRecords} enterprise records synced`
+      : 'PostgreSQL standby active (ACID disk store operational)'
+  });
+});
+
+// Explicit bidirectional/manual synchronization trigger
+databaseRouter.post('/sync', async (req, res) => {
+  const initialized = await initializePostgresDdl();
+  if (!initialized) {
+    return res.status(503).json({
+      success: false,
+      message: 'PostgreSQL server unreachable — local ACID store remains active.'
+    });
+  }
+  const result = await syncEnterpriseStoreToPostgres();
+  const status = await checkPostgresStatus();
+  return res.json({ ...result, status });
 });

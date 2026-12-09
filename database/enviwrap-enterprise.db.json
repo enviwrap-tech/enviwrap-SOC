@@ -338,113 +338,6 @@
   ],
   "plots": [
     {
-      "id": "plot-1796153060302",
-      "farmId": "farm-1796153060302",
-      "farmerId": "frm-1796153060302",
-      "farmerName": "Muthusamy Palanisamy",
-      "plotCode": "PLT-COI-ANN-34",
-      "areaHa": 1.42,
-      "cropSeason": "2026 Kharif",
-      "currentCrop": "Cotton (MCU-5)",
-      "status": "ACTIVE",
-      "boundary": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              77.121,
-              11.2252
-            ],
-            [
-              77.1255,
-              11.2292
-            ],
-            [
-              77.1265,
-              11.2277
-            ],
-            [
-              77.1225,
-              11.2242
-            ],
-            [
-              77.121,
-              11.2252
-            ]
-          ]
-        ]
-      },
-      "cadastral": {
-        "pattaNumber": "2048",
-        "surveyNumber": "SF No. 212/3B",
-        "district": "Coimbatore",
-        "taluk": "Annur Taluk",
-        "revenueVillage": "Annur",
-        "wardNumber": "Ward 04",
-        "blockNumber": "Block 02",
-        "panchayatOrMunicipality": "Annur Village Panchayat",
-        "assemblyConstituency": "Regional Agricultural Cluster",
-        "parliamentaryConstituency": "Coimbatore",
-        "subRegistrarOffice": "Annur Taluk SRO",
-        "addressText": "SF No. 212/3B, Annur, Coimbatore, Tamil Nadu",
-        "landmark": "Kovai Agro Producers FPO Member Parcel"
-      }
-    },
-    {
-      "id": "plot-1795012344687",
-      "farmId": "farm-001",
-      "farmerId": "frm-1795012342977",
-      "farmerName": "ராமசாமி கவுண்டர் (Ramasamy Gounder)",
-      "plotCode": "PLT-TN-ANN-1428",
-      "areaHa": 1.45,
-      "cropSeason": "2026 Kharif",
-      "currentCrop": "Cotton (MCU-5)",
-      "status": "ACTIVE",
-      "assignedOfficerId": "usr-admin",
-      "boundary": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              77.132,
-              11.2325
-            ],
-            [
-              77.1365,
-              11.236
-            ],
-            [
-              77.138,
-              11.2345
-            ],
-            [
-              77.134,
-              11.231
-            ],
-            [
-              77.132,
-              11.2325
-            ]
-          ]
-        ]
-      },
-      "cadastral": {
-        "pattaNumber": "1428",
-        "surveyNumber": "SF No. 184/1A",
-        "district": "Coimbatore",
-        "taluk": "Annur Taluk",
-        "revenueVillage": "Annur",
-        "wardNumber": "Ward 08",
-        "blockNumber": "Block 02",
-        "panchayatOrMunicipality": "Annur Village Panchayat",
-        "assemblyConstituency": "No. 112 - Avanashi (SC)",
-        "parliamentaryConstituency": "Nilgiris (SC) / Coimbatore",
-        "subRegistrarOffice": "Annur SRO",
-        "addressText": "SF No. 184/1A, Annur, Annur Taluk, Coimbatore District",
-        "landmark": "Pattadhar: ராமசாமி கவுண்டர் (Ramasamy Gounder)"
-      }
-    },
-    {
       "id": "plot-001",
       "farmId": "farm-001",
       "farmerId": "frm-001",
@@ -459,24 +352,24 @@
         "coordinates": [
           [
             [
-              77.132,
-              11.2325
+              77.141,
+              11.238
             ],
             [
-              77.1365,
-              11.236
+              77.1411,
+              11.2391
             ],
             [
-              77.138,
-              11.2345
+              77.1422,
+              11.239
             ],
             [
-              77.134,
-              11.231
+              77.1421,
+              11.2379
             ],
             [
-              77.132,
-              11.2325
+              77.141,
+              11.238
             ]
           ]
         ]
@@ -512,24 +405,24 @@
         "coordinates": [
           [
             [
-              77.121,
-              11.246
+              77.122,
+              11.2485
             ],
             [
-              77.1245,
+              77.1221,
               11.2495
             ],
             [
-              77.1265,
-              11.248
+              77.1232,
+              11.2494
             ],
             [
-              77.123,
-              11.2445
+              77.1231,
+              11.2484
             ],
             [
-              77.121,
-              11.246
+              77.122,
+              11.2485
             ]
           ]
         ]
@@ -565,24 +458,24 @@
         "coordinates": [
           [
             [
-              77.145,
-              11.221
+              77.151,
+              11.217
             ],
             [
-              77.149,
-              11.225
+              77.1511,
+              11.2182
+            ],
+            [
+              77.1523,
+              11.2181
+            ],
+            [
+              77.1522,
+              11.2169
             ],
             [
               77.151,
-              11.2235
-            ],
-            [
-              77.147,
-              11.2195
-            ],
-            [
-              77.145,
-              11.221
+              11.217
             ]
           ]
         ]

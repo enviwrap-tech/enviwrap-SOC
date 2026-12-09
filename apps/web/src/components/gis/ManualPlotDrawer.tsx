@@ -11,9 +11,16 @@ import {
   Maximize2,
   Info,
   Compass,
-  AlertCircle
+  AlertCircle,
+  Navigation,
+  Satellite
 } from 'lucide-react';
-import { Plot, CadastralLandDetails } from '@enviwrap/shared-types';
+import {
+  Plot,
+  CadastralLandDetails,
+  calculateSphericalArea,
+  doPolygonsOverlap
+} from '@enviwrap/shared-types';
 
 interface ManualPlotDrawerProps {
   onSavePlot: (newPlot: {
@@ -21,6 +28,11 @@ interface ManualPlotDrawerProps {
     currentCrop: string;
     cropSeason: string;
     areaHa: number;
+    excludedAreaHa?: number;
+    excludedAreaType?: string;
+    netEligibleAreaHa?: number;
+    overlapDetected?: boolean;
+    gpsAccuracyMeters?: number;
     coordinates: number[][][]; // [ [ [lng, lat], ... ] ]
     soilType?: string;
     cadastral?: CadastralLandDetails;
@@ -40,9 +52,16 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const drawingLayerRef = useRef<L.LayerGroup | null>(null);
+  const baseLayersRef = useRef<Record<string, L.TileLayer>>({});
 
   // Vertices in [lat, lng]
   const [points, setPoints] = useState<[number, number][]>([]);
+  const [basemap, setBasemap] = useState<'SATELLITE' | 'STREET' | 'TERRAIN'>('SATELLITE');
+  const [gpsStatus, setGpsStatus] = useState<'acquiring' | 'locked' | 'error'>('acquiring');
+  const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
+  const [currentGpsPos, setCurrentGpsPos] = useState<[number, number] | null>(null);
+  const [excludedAreaHa, setExcludedAreaHa] = useState<number>(0);
+  const [excludedAreaType, setExcludedAreaType] = useState<string>('None');
   const [plotCode, setPlotCode] = useState<string>(`PLT-CBE-ANR-${Math.floor(1000 + Math.random() * 9000)}`);
   const [currentCrop, setCurrentCrop] = useState<string>('Cotton (MCU-5)');
   const [cropSeason, setCropSeason] = useState<string>('2026 Kharif');
@@ -66,67 +85,67 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
   const [addressText, setAddressText] = useState<string>('Karumathampatti Road, Annur, Coimbatore - 641653');
   const [landmark, setLandmark] = useState<string>('Near Annur Manniswarar Temple & Kariampalayam Junction');
 
-  // Compute Area using geodesic Shoelace formula
-  const calculateGeodesicArea = (pts: [number, number][]): { ha: number; acres: number; perimeterM: number } => {
-    if (pts.length < 3) return { ha: 0, acres: 0, perimeterM: 0 };
+  const calculated = calculateSphericalArea(points);
+  const netEligibleHa = Number(Math.max(0, calculated.ha - excludedAreaHa).toFixed(2));
+  const overlapDetected =
+    points.length >= 3 &&
+    existingPlots.some(ep => {
+      const ring = ep.boundary?.coordinates?.[0];
+      if (!ring || ring.length < 3) return false;
+      const epLatLngs = ring.map(([lng, lat]) => [lat, lng] as [number, number]);
+      return doPolygonsOverlap(points, epLatLngs);
+    });
 
-    const avgLat = (pts.reduce((acc, p) => acc + p[0], 0) / pts.length) * (Math.PI / 180);
-    const mPerDegLat = 111132.92;
-    const mPerDegLng = 111412.84 * Math.cos(avgLat);
-
-    let areaSqMeters = 0;
-    let perimeter = 0;
-
-    for (let i = 0; i < pts.length; i++) {
-      const p1 = pts[i];
-      const p2 = pts[(i + 1) % pts.length];
-
-      const x1 = p1[1] * mPerDegLng;
-      const y1 = p1[0] * mPerDegLat;
-      const x2 = p2[1] * mPerDegLng;
-      const y2 = p2[0] * mPerDegLat;
-
-      areaSqMeters += x1 * y2 - x2 * y1;
-
-      const dx = x2 - x1;
-      const dy = y2 - y1;
-      perimeter += Math.sqrt(dx * dx + dy * dy);
+  // Live Browser GPS Watcher (for physical Walk-the-Boundary mapping)
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setGpsStatus('error');
+      return;
     }
+    const watchId = navigator.geolocation.watchPosition(
+      pos => {
+        setCurrentGpsPos([Number(pos.coords.latitude.toFixed(6)), Number(pos.coords.longitude.toFixed(6))]);
+        setGpsAccuracy(Math.round(pos.coords.accuracy));
+        setGpsStatus('locked');
+      },
+      () => setGpsStatus('error'),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 }
+    );
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, []);
 
-    const ha = Math.abs(areaSqMeters) / 2 / 10000;
-    const acres = ha * 2.47105;
-
-    return {
-      ha: Number(ha.toFixed(2)),
-      acres: Number(acres.toFixed(2)),
-      perimeterM: Math.round(perimeter)
-    };
-  };
-
-  const calculated = calculateGeodesicArea(points);
-
-  // Initialize Map
+  // Initialize Map cleanly with ResizeObserver & multiple basemaps
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return;
 
     const map = L.map(mapContainerRef.current, {
-      center: [11.2336, 77.1332],
-      zoom: 16,
+      center: [11.2385, 77.1415],
+      zoom: 17,
       zoomControl: false
     });
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // High-Resolution Satellite Basemap
-    L.tileLayer(
+    const satelliteLayer = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      {
-        attribution: 'Esri, Maxar, Earthstar Geographics',
-        maxZoom: 19
-      }
-    ).addTo(map);
+      { attribution: 'Esri, Maxar, Earthstar Geographics', maxZoom: 19 }
+    );
+    const streetLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    });
+    const terrainLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenTopoMap',
+      maxZoom: 17
+    });
 
-    // Place labels & boundary overlay
+    baseLayersRef.current = {
+      SATELLITE: satelliteLayer,
+      STREET: streetLayer,
+      TERRAIN: terrainLayer
+    };
+    satelliteLayer.addTo(map);
+
     L.tileLayer(
       'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
       { maxZoom: 19 }
@@ -136,19 +155,37 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
     drawingLayerRef.current = drawingLayer;
     mapInstanceRef.current = map;
 
-    // Handle Map Click to Add Point
     map.on('click', (e: L.LeafletMouseEvent) => {
       const { lat, lng } = e.latlng;
       setPoints(prev => [...prev, [Number(lat.toFixed(6)), Number(lng.toFixed(6))]]);
     });
 
+    setTimeout(() => map.invalidateSize(), 180);
+    const resizeObs = new ResizeObserver(() => map.invalidateSize());
+    resizeObs.observe(mapContainerRef.current);
+
     return () => {
+      resizeObs.disconnect();
       map.remove();
       mapInstanceRef.current = null;
+      drawingLayerRef.current = null;
     };
   }, []);
 
-  // Re-render markers and polygon when points change
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    Object.values(baseLayersRef.current).forEach(l => {
+      if (map.hasLayer(l)) map.removeLayer(l);
+    });
+    const next = baseLayersRef.current[basemap];
+    if (next) {
+      next.addTo(map);
+      next.bringToBack();
+    }
+  }, [basemap]);
+
+  // Re-render draggable markers, overlap outline & live polygon when points change
   useEffect(() => {
     const map = mapInstanceRef.current;
     const layer = drawingLayerRef.current;
@@ -156,7 +193,6 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
 
     layer.clearLayers();
 
-    // Render existing plots in dashed grey outline for context
     existingPlots.forEach(ep => {
       if (ep.boundary?.coordinates?.[0]) {
         const lls = ep.boundary.coordinates[0].map(([lng, lat]) => [lat, lng] as [number, number]);
@@ -170,23 +206,36 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
       }
     });
 
-    // Render vertices with custom markers
+    if (currentGpsPos) {
+      L.circleMarker(currentGpsPos, {
+        radius: 6,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: '#06b6d4',
+        fillOpacity: 1
+      })
+        .bindTooltip(`Your Live GPS (±${gpsAccuracy || 5}m)`)
+        .addTo(layer);
+    }
+
+    // Draw draggable vertices so corners can be fine-tuned accurately on satellite imagery
     points.forEach((pt, index) => {
       const isFirst = index === 0;
       const markerHtml = `
         <div style="
-          background: ${isFirst ? '#10b981' : '#0284c7'};
+          background: ${isFirst ? '#f59e0b' : '#10b981'};
           color: white;
-          width: 22px;
-          height: 22px;
+          width: 24px;
+          height: 24px;
           border-radius: 50%;
           border: 2px solid white;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+          box-shadow: 0 2px 6px rgba(0,0,0,0.45);
           display: flex;
           align-items: center;
           justify-content: center;
           font-weight: bold;
           font-size: 11px;
+          cursor: grab;
         ">
           ${index + 1}
         </div>
@@ -195,29 +244,37 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
       const customIcon = L.divIcon({
         className: 'custom-div-icon',
         html: markerHtml,
-        iconSize: [22, 22],
-        iconAnchor: [11, 11]
+        iconSize: [24, 24],
+        iconAnchor: [12, 12]
       });
 
-      const marker = L.marker(pt, { icon: customIcon }).addTo(layer);
-      marker.bindTooltip(`Vertex #${index + 1}: [${pt[0]}, ${pt[1]}]`, { offset: [0, -10] });
+      const marker = L.marker(pt, { icon: customIcon, draggable: true }).addTo(layer);
+      marker.bindTooltip(`Vertex #${index + 1} (Drag to adjust): [${pt[0]}, ${pt[1]}]`, { offset: [0, -10] });
+      marker.on('dragend', () => {
+        const ll = marker.getLatLng();
+        setPoints(prev => {
+          const updated = [...prev];
+          updated[index] = [Number(ll.lat.toFixed(6)), Number(ll.lng.toFixed(6))];
+          return updated;
+        });
+      });
     });
 
-    // Draw polygon if at least 3 points, otherwise draw line string
     if (points.length >= 3) {
       const poly = L.polygon(points, {
-        color: '#10b981',
+        color: overlapDetected ? '#ef4444' : '#10b981',
         weight: 3,
-        fillColor: '#34d399',
-        fillOpacity: 0.45
+        fillColor: overlapDetected ? '#f87171' : '#34d399',
+        fillOpacity: 0.42
       }).addTo(layer);
 
       poly.bindPopup(`
         <div style="font-family: sans-serif; font-size: 12px; line-height: 1.4;">
           <div style="font-weight: 700; color: #065f46;">${plotCode}</div>
-          <div><b>Calculated Area:</b> ${calculated.ha} Ha (${calculated.acres} Acres)</div>
+          <div><b>Spherical Area:</b> ${calculated.ha} Ha (${calculated.acres} Acres)</div>
+          <div><b>Net Eligible:</b> ${netEligibleHa} Ha</div>
           <div><b>Perimeter:</b> ${calculated.perimeterM} meters</div>
-          <div style="margin-top: 4px; color: #059669; font-weight: 600;">✓ Ready to Save</div>
+          ${overlapDetected ? '<div style="color:#dc2626;font-weight:700;margin-top:4px;">⚠ Overlap Detected with Existing Plot</div>' : '<div style="margin-top: 4px; color: #059669; font-weight: 600;">✓ Valid Cadastral Geometry</div>'}
         </div>
       `);
     } else if (points.length === 2) {
@@ -227,7 +284,7 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
         dashArray: '6, 6'
       }).addTo(layer);
     }
-  }, [points, existingPlots, plotCode, calculated.ha, calculated.acres, calculated.perimeterM]);
+  }, [points, existingPlots, plotCode, calculated.ha, calculated.acres, calculated.perimeterM, overlapDetected, netEligibleHa, currentGpsPos, gpsAccuracy]);
 
   // Presets around Annur & Coimbatore agro-ecological basin
   const loadPreset = (
@@ -299,7 +356,12 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
         plotCode,
         currentCrop,
         cropSeason,
-        areaHa: calculated.ha > 0 ? calculated.ha : 1.5,
+        areaHa: calculated.ha > 0 ? calculated.ha : 1.45,
+        excludedAreaHa,
+        excludedAreaType,
+        netEligibleAreaHa: netEligibleHa,
+        overlapDetected,
+        gpsAccuracyMeters: gpsAccuracy ?? undefined,
         coordinates: geoJsonCoords,
         soilType,
         cadastral: cadastralPayload
@@ -339,10 +401,10 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
               loadPreset(
                 'Annur Karumathampatti',
                 [
-                  [11.2325, 77.1320],
-                  [11.2360, 77.1365],
-                  [11.2345, 77.1380],
-                  [11.2310, 77.1340]
+                  [11.2380, 77.1410],
+                  [11.2391, 77.1411],
+                  [11.2390, 77.1422],
+                  [11.2379, 77.1421]
                 ],
                 {
                   patta: '1428',
@@ -365,7 +427,7 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
-            Annur Farmland (3.6 Ac)
+            Annur Farmland (1.45 Ha)
           </button>
           <button
             type="button"
@@ -373,10 +435,10 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
               loadPreset(
                 'Kariampalayam Farms',
                 [
-                  [11.2460, 77.1210],
-                  [11.2495, 77.1245],
-                  [11.2480, 77.1265],
-                  [11.2445, 77.1230]
+                  [11.2485, 77.1220],
+                  [11.2495, 77.1221],
+                  [11.2494, 77.1232],
+                  [11.2484, 77.1231]
                 ],
                 {
                   patta: '856',
@@ -399,7 +461,7 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
-            Kariampalayam (3.3 Ac)
+            Kariampalayam (1.35 Ha)
           </button>
           <button
             type="button"
@@ -407,10 +469,10 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
               loadPreset(
                 'Pasur Farmland',
                 [
-                  [11.2210, 77.1450],
-                  [11.2250, 77.1490],
-                  [11.2235, 77.1510],
-                  [11.2195, 77.1470]
+                  [11.2170, 77.1510],
+                  [11.2182, 77.1511],
+                  [11.2181, 77.1523],
+                  [11.2169, 77.1522]
                 ],
                 {
                   patta: '2190',
@@ -433,7 +495,7 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
                 : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
             }`}
           >
-            Pasur Canal (4.2 Ac)
+            Pasur Canal (1.70 Ha)
           </button>
         </div>
       </div>
@@ -444,46 +506,74 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
         <div className="lg:col-span-7 relative h-[500px] rounded-2xl overflow-hidden border border-slate-200 shadow-inner bg-slate-900">
           <div ref={mapContainerRef} className="w-full h-full z-0 cursor-crosshair" />
 
-          {/* Floating Instructions Strip */}
-          <div className="absolute top-3 left-3 z-10 bg-slate-900/85 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-700/60 shadow-lg text-white text-xs flex items-center gap-2">
+          {/* Floating Instructions & Live GPS Strip */}
+          <div className="absolute top-3 left-3 z-[500] bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-700/70 shadow-lg text-white text-xs flex items-center gap-2 max-w-[65%]">
             <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span>
+            <span className="truncate">
               {points.length === 0
-                ? 'Click on Annur satellite imagery to place your first corner vertex'
+                ? 'Click map or Drop GPS Corner to plot boundary'
                 : points.length < 3
-                ? `Placed ${points.length} vertex. Place at least ${3 - points.length} more to close the polygon`
-                : `Polygon closed (${points.length} vertices). Annur GPS calibrated`}
+                ? `${points.length} vertex placed — add ${3 - points.length} more`
+                : `Closed (${points.length} vertices) · Drag pins to fine-tune`}
             </span>
           </div>
 
-          {/* Floating Measurement Ribbon */}
+          {/* Floating Measurement & Overlap Ribbon */}
           {points.length >= 3 && (
-            <div className="absolute bottom-3 left-3 z-10 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-xl border border-emerald-500/80 shadow-lg text-slate-900 text-xs flex items-center gap-4">
+            <div className="absolute bottom-3 left-3 z-[500] bg-white/95 backdrop-blur-md px-3.5 py-2 rounded-xl border border-emerald-500/80 shadow-lg text-slate-900 text-xs flex flex-wrap items-center gap-3">
               <div>
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Total Area</span>
-                <span className="font-extrabold text-emerald-700 text-sm">{calculated.acres} Acres</span>
-                <span className="text-[11px] text-slate-500 ml-1.5">({calculated.ha} Ha)</span>
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Spherical Area</span>
+                <span className="font-extrabold text-emerald-700 text-sm">{calculated.acres} Ac</span>
+                <span className="text-[11px] text-slate-500 ml-1">({calculated.ha} Ha &rarr; Net {netEligibleHa} Ha)</span>
               </div>
               <div className="h-6 w-px bg-slate-200" />
               <div>
                 <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Perimeter</span>
-                <span className="font-bold text-slate-800">{calculated.perimeterM} meters</span>
+                <span className="font-bold text-slate-800">{calculated.perimeterM} m</span>
               </div>
-              <div className="h-6 w-px bg-slate-200" />
-              <div>
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Vertices</span>
-                <span className="font-bold text-slate-800">{points.length} Points</span>
-              </div>
+              {overlapDetected && (
+                <div className="px-2 py-1 rounded-lg bg-red-100 text-red-700 font-bold text-[10px] flex items-center gap-1 border border-red-300">
+                  <AlertCircle className="w-3 h-3" /> Overlap Flagged
+                </div>
+              )}
             </div>
           )}
 
-          {/* Clear & Undo Buttons */}
-          <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+          {/* Top Right Map Toolbar: Basemap + Live GPS Drop + Undo/Reset */}
+          <div className="absolute top-3 right-3 z-[500] flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center bg-slate-900/90 backdrop-blur-md p-0.5 rounded-lg border border-slate-700/70 text-[10px]">
+              {(['SATELLITE', 'STREET', 'TERRAIN'] as const).map(bm => (
+                <button
+                  key={bm}
+                  type="button"
+                  onClick={() => setBasemap(bm)}
+                  className={`px-2 py-1 rounded-md font-bold transition-colors ${
+                    basemap === bm ? 'bg-cyan-600 text-white' : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {bm === 'SATELLITE' ? 'Sat' : bm === 'STREET' ? 'Street' : 'Terrain'}
+                </button>
+              ))}
+            </div>
+            {currentGpsPos && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPoints(prev => [...prev, currentGpsPos]);
+                  mapInstanceRef.current?.setView(currentGpsPos, 17);
+                }}
+                className="bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold shadow-md flex items-center gap-1 transition-colors"
+                title={`Walk-the-Boundary Live GPS (±${gpsAccuracy || 5}m)`}
+              >
+                <Navigation className="w-3 h-3" />
+                <span>+ GPS (±{gpsAccuracy || 5}m)</span>
+              </button>
+            )}
             {points.length > 0 && (
               <button
                 type="button"
                 onClick={() => setPoints(prev => prev.slice(0, -1))}
-                className="bg-slate-900/80 hover:bg-slate-900 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold backdrop-blur-xs flex items-center gap-1 shadow-md transition-colors"
+                className="bg-slate-900/85 hover:bg-slate-900 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold backdrop-blur-xs flex items-center gap-1 shadow-md transition-colors"
                 title="Undo last placed vertex"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -751,6 +841,34 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
                     <option value="Clay Loam">Clay Loam (Kariampalayam)</option>
                     <option value="Alluvial Soil">Alluvial Canal Soil (Pasur)</option>
                   </select>
+                </div>
+
+                {/* VM0042 Non-Agricultural Land Exclusion */}
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-600 block mb-0.5">Non-Ag Exclusion (Ha)</label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={excludedAreaHa}
+                      onChange={e => setExcludedAreaHa(Math.max(0, Number(e.target.value)))}
+                      className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-slate-600 block mb-0.5">Excluded Feature</label>
+                    <select
+                      value={excludedAreaType}
+                      onChange={e => setExcludedAreaType(e.target.value)}
+                      className="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-800"
+                    >
+                      <option value="None">None (100% Eligible)</option>
+                      <option value="Farm House / Shed">Farm House / Shed</option>
+                      <option value="Access Road / Bund">Access Road / Bund</option>
+                      <option value="Farm Pond / Well">Farm Pond / Well</option>
+                    </select>
+                  </div>
                 </div>
 
                 {/* Vertices Summary */}

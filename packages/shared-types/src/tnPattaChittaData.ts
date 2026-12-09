@@ -1,3 +1,5 @@
+import { calculateSphericalArea } from './vegetationZoning.js';
+
 // Tamil Nadu Cadastral Land Revenue (Patta-Chitta & FMB Sketch) Engine
 // Covering all 38 Districts, Taluks, and Revenue Villages of Tamil Nadu (தமிழ்நாடு அரசு நில அளவை)
 
@@ -1132,20 +1134,22 @@ export function resolvePattaChittaLandRecord(params: {
   const subNo = params.subDivisionNumber || `${(seedNum % 4) + 1}${['A', 'B', 'C'][seedNum % 3]}`;
   const pNo = params.pattaNumber || `${1000 + (seedNum * 19)}`;
 
-  // Construct realistic survey boundary polygon (~1.2 - 2.5 Hectares)
-  const dLat = 0.0018 + ((seedNum % 5) * 0.0003);
-  const dLng = 0.0022 + ((seedNum % 7) * 0.0003);
+  // Construct geodesically accurate agricultural parcel boundary (~1.2 - 2.2 Hectares = ~110-150m sides)
+  const dLat = 0.00052 + ((seedNum % 5) * 0.00008);
+  const dLng = 0.00058 + ((seedNum % 7) * 0.00008);
 
   const polyCoords: [number, number][] = [
-    [centerLng - dLng, centerLat - dLat * 0.5],
-    [centerLng + dLng * 0.8, centerLat - dLat * 0.3],
-    [centerLng + dLng, centerLat + dLat * 0.6],
-    [centerLng - dLng * 0.4, centerLat + dLat],
-    [centerLng - dLng, centerLat - dLat * 0.5]
+    [centerLng - dLng, centerLat - dLat * 0.7],
+    [centerLng + dLng * 0.85, centerLat - dLat * 0.45],
+    [centerLng + dLng, centerLat + dLat * 0.75],
+    [centerLng - dLng * 0.55, centerLat + dLat],
+    [centerLng - dLng, centerLat - dLat * 0.7]
   ];
 
-  const areaHa = Number((1.2 + ((seedNum % 15) * 0.12)).toFixed(2));
-  const areaAcres = Number((areaHa * 2.47105).toFixed(2));
+  const latLngRing: [number, number][] = polyCoords.map(([lng, lat]) => [lat, lng]);
+  const geoMetrics = calculateSphericalArea(latLngRing);
+  const areaHa = geoMetrics.ha > 0 ? geoMetrics.ha : 1.45;
+  const areaAcres = geoMetrics.acres > 0 ? geoMetrics.acres : Number((areaHa * 2.47105).toFixed(2));
   const areaCents = Math.round(areaAcres * 100);
   const ares = Math.round((areaHa % 1) * 100);
 

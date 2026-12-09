@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { schedulePostgresSync } from './postgresDb.js';
 import {
   User,
   Organisation,
@@ -122,6 +123,7 @@ export class DatabaseStore {
         userCredentials: this.userCredentials
       };
       fs.writeFileSync(this.dbPath, JSON.stringify(data, null, 2), 'utf-8');
+      schedulePostgresSync();
     } catch (err) {
       console.warn('Database disk persistence error (falling back to memory):', err);
     }
@@ -179,9 +181,14 @@ export class DatabaseStore {
           this.seedLandReportsAndComparisons();
         }
 
-        const hasOutdatedCoordinates = this.plots.some(
-          p => p.plotCode?.includes('KIN') || (p.boundary?.coordinates?.[0]?.[0]?.[0] < 77.0) || !p.cadastral
-        );
+        const hasOutdatedCoordinates = this.plots.some(p => {
+          const ring = p.boundary?.coordinates?.[0];
+          if (!ring || ring.length < 3) return true;
+          const lats = ring.map(c => c[1]);
+          const latSpan = Math.max(...lats) - Math.min(...lats);
+          // Re-calibrate oversized legacy boxes (> ~275m span for <3 Ha plots)
+          return p.plotCode?.includes('KIN') || ring[0][0] < 77.0 || !p.cadastral || (latSpan > 0.0024 && p.areaHa < 3);
+        });
         if (hasOutdatedCoordinates || this.plots.length === 0) {
           this.seedAnnurPlots();
           this.persist();
@@ -215,11 +222,11 @@ export class DatabaseStore {
           type: 'Polygon',
           coordinates: [
             [
-              [77.1320, 11.2325],
-              [77.1365, 11.2360],
-              [77.1380, 11.2345],
-              [77.1340, 11.2310],
-              [77.1320, 11.2325]
+              [77.1410, 11.2380],
+              [77.1411, 11.2391],
+              [77.1422, 11.2390],
+              [77.1421, 11.2379],
+              [77.1410, 11.2380]
             ]
           ]
         },
@@ -253,11 +260,11 @@ export class DatabaseStore {
           type: 'Polygon',
           coordinates: [
             [
-              [77.1210, 11.2460],
-              [77.1245, 11.2495],
-              [77.1265, 11.2480],
-              [77.1230, 11.2445],
-              [77.1210, 11.2460]
+              [77.1220, 11.2485],
+              [77.1221, 11.2495],
+              [77.1232, 11.2494],
+              [77.1231, 11.2484],
+              [77.1220, 11.2485]
             ]
           ]
         },
@@ -291,11 +298,11 @@ export class DatabaseStore {
           type: 'Polygon',
           coordinates: [
             [
-              [77.1450, 11.2210],
-              [77.1490, 11.2250],
-              [77.1510, 11.2235],
-              [77.1470, 11.2195],
-              [77.1450, 11.2210]
+              [77.1510, 11.2170],
+              [77.1511, 11.2182],
+              [77.1523, 11.2181],
+              [77.1522, 11.2169],
+              [77.1510, 11.2170]
             ]
           ]
         },
@@ -752,11 +759,11 @@ export class DatabaseStore {
           type: 'Polygon',
           coordinates: [
             [
-              [77.1320, 11.2325],
-              [77.1365, 11.2360],
-              [77.1380, 11.2345],
-              [77.1340, 11.2310],
-              [77.1320, 11.2325]
+              [77.1410, 11.2380],
+              [77.1411, 11.2391],
+              [77.1422, 11.2390],
+              [77.1421, 11.2379],
+              [77.1410, 11.2380]
             ]
           ]
         },
@@ -790,11 +797,11 @@ export class DatabaseStore {
           type: 'Polygon',
           coordinates: [
             [
-              [77.1210, 11.2460],
-              [77.1245, 11.2495],
-              [77.1265, 11.2480],
-              [77.1230, 11.2445],
-              [77.1210, 11.2460]
+              [77.1220, 11.2485],
+              [77.1221, 11.2495],
+              [77.1232, 11.2494],
+              [77.1231, 11.2484],
+              [77.1220, 11.2485]
             ]
           ]
         },
@@ -828,11 +835,11 @@ export class DatabaseStore {
           type: 'Polygon',
           coordinates: [
             [
-              [77.1450, 11.2210],
-              [77.1490, 11.2250],
-              [77.1510, 11.2235],
-              [77.1470, 11.2195],
-              [77.1450, 11.2210]
+              [77.1510, 11.2170],
+              [77.1511, 11.2182],
+              [77.1523, 11.2181],
+              [77.1522, 11.2169],
+              [77.1510, 11.2170]
             ]
           ]
         },
