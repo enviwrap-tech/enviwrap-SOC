@@ -93,6 +93,8 @@ export const FieldSatelliteModal: React.FC<FieldSatelliteModalProps> = ({
       const map = L.map(mapContainerRef.current, {
         center: ANNUR_COORDINATES,
         zoom: 16,
+        maxZoom: 22,
+        zoomSnap: 0.5,
         zoomControl: false
       });
 
@@ -102,13 +104,14 @@ export const FieldSatelliteModal: React.FC<FieldSatelliteModalProps> = ({
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         {
           attribution: 'Esri, Maxar, Earthstar Geographics',
-          maxZoom: 19
+          maxNativeZoom: 19,
+          maxZoom: 22
         }
       ).addTo(map);
 
       L.tileLayer(
         'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 19 }
+        { maxNativeZoom: 19, maxZoom: 22 }
       ).addTo(map);
 
       mapInstanceRef.current = map;

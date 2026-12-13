@@ -87,22 +87,24 @@ export const PlotMap: React.FC<PlotMapProps> = ({
     if (!mapInstanceRef.current) {
       const map = L.map(mapContainerRef.current, {
         center: [11.238, 77.141],
-        zoom: 15,
+        zoom: 16,
+        maxZoom: 22,
+        zoomSnap: 0.5,
         zoomControl: true,
         attributionControl: false
       });
 
       const satelliteLayer = L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 19 }
+        { maxNativeZoom: 19, maxZoom: 22 }
       );
       const streetLayer = L.tileLayer(
         'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        { maxZoom: 19 }
+        { maxNativeZoom: 19, maxZoom: 22 }
       );
       const terrainLayer = L.tileLayer(
         'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-        { maxZoom: 17 }
+        { maxNativeZoom: 17, maxZoom: 22 }
       );
 
       baseLayersRef.current = {
