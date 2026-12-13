@@ -939,19 +939,38 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
             </p>
           </div>
           {activeMapPlot && (
-            <button
-              type="button"
-              onClick={() =>
-                generateFarmerFieldSatellitePdf({
-                  farmerName: activeMapPlot.farmerName || `${currentUser.firstName} ${currentUser.lastName}`,
-                  plot: activeMapPlot
-                })
-              }
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white flex items-center gap-2 shrink-0 cursor-pointer transition-colors whitespace-nowrap"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>{isTa ? '14-பக்க வரைபட PDF' : '14-Page Map PDF'}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  generateFarmerFieldSatellitePdf({
+                    farmerName: activeMapPlot.farmerName || `${currentUser.firstName} ${currentUser.lastName}`,
+                    farmerEmail: currentUser.email,
+                    plot: activeMapPlot,
+                    language: 'en'
+                  })
+                }
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>15-Page PDF (EN)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  generateFarmerFieldSatellitePdf({
+                    farmerName: activeMapPlot.farmerName || `${currentUser.firstName} ${currentUser.lastName}`,
+                    farmerEmail: currentUser.email,
+                    plot: activeMapPlot,
+                    language: 'ta'
+                  })
+                }
+                className="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-emerald-800 border border-emerald-200 flex items-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-700" />
+                <span>தமிழ் PDF (15 பக்கம்)</span>
+              </button>
+            </div>
           )}
         </div>
 

@@ -308,7 +308,10 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
   const displayPlots = matchedPlots.length > 0 ? matchedPlots : DEFAULT_ANNUR_PLOTS;
   const [selectedPlot, setSelectedPlot] = useState<Plot>(displayPlots[0] || DEFAULT_ANNUR_PLOTS[0]);
 
-  const handleDownloadFarmerReportPdf = () => {
+  const handleDownloadFarmerReportPdf = (pdfLang?: FarmerLang | unknown) => {
+    const targetLang: FarmerLang =
+      pdfLang === 'ta' || pdfLang === 'en' ? pdfLang : farmerLang;
+    const isTargetTa = targetLang === 'ta';
     try {
       generateFarmerFieldSatellitePdf({
         farmerName: `${currentUser.firstName} ${currentUser.lastName}`,
@@ -318,10 +321,11 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
         advisory: comparisonData?.advisory,
         activeLayer: activeMapLayer,
         carbonAccrualTco2e: 18.42,
+        language: targetLang,
         onCloudSyncResult: syncRes => {
           if (syncRes.syncStatus === 'SYNCED' && syncRes.driveViewUrl) {
             showToast(
-              isTa
+              isTargetTa
                 ? `${selectedPlot.plotCode} PDF Google Drive & Sheet-ல் சேமிக்கப்பட்டது!`
                 : `Report archived to Google Drive & logged in Google Sheet for ${selectedPlot.plotCode}!`
             );
@@ -329,9 +333,9 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
         }
       });
       showToast(
-        isTa
-          ? `${selectedPlot.plotCode} நிலத்தின் 14 குறியீடுகள் & 14 வரைபடப் பக்க PDF பதிவிறக்கப்பட்டது!`
-          : `Downloaded 14-Page Map & Indices Report PDF for ${selectedPlot.plotCode}!`
+        isTargetTa
+          ? `${selectedPlot.plotCode} தமிழ் 15-பக்க அறிக்கை (14 குறியீடுகள் + வரைபடம் + பரிந்துரைகள்) பதிவிறக்கப்பட்டது!`
+          : `Downloaded 15-Page Report PDF (14 Indices + Maps + Action Plan) for ${selectedPlot.plotCode}!`
       );
     } catch (err) {
       console.error('Failed to generate Farmer PDF:', err);
@@ -595,6 +599,18 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
               >
                 <Download className="w-4 h-4 text-emerald-700 shrink-0" />
                 <span className="truncate">{isTa ? 'PDF அறிக்கை பதிவிறக்கம்' : 'Download Report (PDF)'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  handleDownloadFarmerReportPdf(isTa ? 'en' : 'ta');
+                  setIsMobileNavOpen(false);
+                }}
+                className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-emerald-800 hover:bg-emerald-50/70 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span className="truncate">{isTa ? 'English PDF (15 Pages)' : 'தமிழ் PDF பதிவிறக்கம் (15 பக்கம்)'}</span>
               </button>
 
               <button
