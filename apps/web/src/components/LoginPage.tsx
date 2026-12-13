@@ -3,7 +3,6 @@ import { UserRole } from '@enviwrap/shared-types';
 import { BrandWatermark } from './ui/BrandWatermark.js';
 import { useAppLanguage } from '../services/farmerI18n.js';
 import {
-  ShieldCheck,
   Lock,
   Mail,
   ArrowRight,
@@ -12,7 +11,6 @@ import {
   EyeOff,
   AlertCircle,
   CheckCircle2,
-  Download,
   Users
 } from 'lucide-react';
 
@@ -533,24 +531,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
                 </button>
               </>
             )}
-          </div>
-
-          {/* Subtle Out-of-Card Security Footer */}
-          <div className="px-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>ISO 14064-2 Multi-Tenant Security</span>
-            </div>
-            <a
-              href="/ENVIWRAP_Enterprise_User_Logins_and_Credentials.pdf"
-              download="ENVIWRAP_Enterprise_User_Logins_and_Credentials.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-800 hover:underline whitespace-nowrap"
-            >
-              <Download className="w-3 h-3" />
-              <span>Credentials Directory (PDF)</span>
-            </a>
           </div>
         </div>
       </main>
