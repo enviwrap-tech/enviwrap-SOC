@@ -1029,7 +1029,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           </div>
         )}
 
-        <div className="h-[420px] rounded-xl overflow-hidden border border-slate-200">
+        <div className="rounded-xl overflow-hidden border border-slate-200">
           <PlotMap
             plots={mapPlots}
             selectedPlotId={activeMapPlot?.id || null}

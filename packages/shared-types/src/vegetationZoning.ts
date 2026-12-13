@@ -1,6 +1,43 @@
-import type { Plot } from './index.js';
+import type { AllRemoteSensingIndices, MultispectralBands, Plot } from './index.js';
+import { calculateAllRemoteSensingIndices } from './remoteSensingCalculations.js';
 
 export type YieldTier = 'HIGH' | 'LOW' | 'POOR';
+export type RemoteSensingMapLayerKey = keyof AllRemoteSensingIndices;
+
+export const REMOTE_SENSING_MAP_KEYS: RemoteSensingMapLayerKey[] = [
+  'ndvi',
+  'evi',
+  'savi',
+  'msavi',
+  'gndvi',
+  'ndre',
+  'ciGreen',
+  'ciRedEdge',
+  'mtci',
+  'mcari',
+  'ndmi',
+  'msi',
+  'cwsi',
+  'vhi'
+];
+
+export interface ZoneIndexReading {
+  code: string;
+  name: string;
+  value: number;
+  status: 'OPTIMAL' | 'MODERATE' | 'STRESSED' | 'CRITICAL';
+  fillColor: string;
+  strokeColor: string;
+}
+
+export interface IndexLayerSummary {
+  code: string;
+  name: string;
+  meanValue: number;
+  optimalPct: number;
+  moderatePct: number;
+  stressedPct: number;
+}
 
 export interface VegetationZoneCell {
   id: string;
@@ -12,6 +49,7 @@ export interface VegetationZoneCell {
   ndvi: number;
   ndmi: number;
   estimatedYieldTha: number;
+  indices: Record<RemoteSensingMapLayerKey, ZoneIndexReading>;
 }
 
 export interface PlotVegetationSummary {
@@ -23,6 +61,7 @@ export interface PlotVegetationSummary {
   estimatedYieldTha: number;
   dominantTier: YieldTier;
   zones: VegetationZoneCell[];
+  indexSummaries: Record<RemoteSensingMapLayerKey, IndexLayerSummary>;
 }
 
 /**
@@ -202,11 +241,54 @@ function hashSeed(input: string): number {
   return (h >>> 0) / 4294967295;
 }
 
+function tierColorsForStatus(status: 'OPTIMAL' | 'MODERATE' | 'STRESSED' | 'CRITICAL'): {
+  fillColor: string;
+  strokeColor: string;
+} {
+  if (status === 'OPTIMAL') return { fillColor: '#22c55e', strokeColor: '#15803d' };
+  if (status === 'MODERATE') return { fillColor: '#f97316', strokeColor: '#c2410c' };
+  return { fillColor: '#ef4444', strokeColor: '#b91c1c' };
+}
+
+function buildEmptyIndexSummaries(): Record<RemoteSensingMapLayerKey, IndexLayerSummary> {
+  const baseline = calculateAllRemoteSensingIndices({
+    blue: 0.042,
+    green: 0.078,
+    red: 0.065,
+    redEdge1: 0.125,
+    redEdge2: 0.245,
+    redEdge3: 0.320,
+    nir: 0.410,
+    redEdge4: 0.425,
+    swir1: 0.185,
+    swir2: 0.095,
+    canopyTempC: 29.8,
+    tempWetC: 24.0,
+    tempDryC: 36.0,
+    vci: 0.74,
+    tci: 0.68
+  });
+  const out = {} as Record<RemoteSensingMapLayerKey, IndexLayerSummary>;
+  for (const key of REMOTE_SENSING_MAP_KEYS) {
+    const item = baseline[key];
+    out[key] = {
+      code: item.code,
+      name: item.name,
+      meanValue: item.value,
+      optimalPct: 55,
+      moderatePct: 30,
+      stressedPct: 15
+    };
+  }
+  return out;
+}
+
 /**
- * Generates spatially differentiated intra-field vegetation & yield micro-zones inside any chosen plot:
- *   - GREEN (#22c55e): Higher Yield (NDVI >= 0.65)
- *   - ORANGE (#f97316): Lower Yield (0.42 <= NDVI < 0.65)
- *   - RED (#ef4444): Very Poor Yield (NDVI < 0.42)
+ * Generates spatially differentiated intra-field vegetation, moisture, chlorophyll & drought
+ * micro-zones inside any chosen plot across ALL 14 Sentinel-2 remote sensing indices:
+ *   - GREEN (#22c55e): Higher Yield / OPTIMAL
+ *   - ORANGE (#f97316): Lower Yield / MODERATE
+ *   - RED (#ef4444): Very Poor Yield / STRESSED
  */
 export function computePlotVegetationZones(
   plot: Pick<Plot, 'id' | 'plotCode' | 'boundary'>,
@@ -230,7 +312,8 @@ export function computePlotVegetationZones(
       poorYieldPct: 15,
       estimatedYieldTha: 3.1,
       dominantTier: 'HIGH',
-      zones: []
+      zones: [],
+      indexSummaries: buildEmptyIndexSummaries()
     };
   }
 
@@ -249,17 +332,30 @@ export function computePlotVegetationZones(
   const lngStep = (maxLng - minLng) / gridSize;
   const seed = hashSeed(`${plot.id}-${plot.plotCode}`);
 
-  // Directional moisture / soil fertility vector across plot so zones cluster naturally like satellite imagery
+  // Directional gradients so vegetation, chlorophyll, and soil moisture form natural sub-parcel clusters
   const angle = seed * Math.PI * 2;
   const gx = Math.cos(angle);
   const gy = Math.sin(angle);
+  const gxM = Math.cos(angle + 1.15);
+  const gyM = Math.sin(angle + 1.15);
 
   const zones: VegetationZoneCell[] = [];
+  const sumByKey: Record<RemoteSensingMapLayerKey, number> = {} as Record<RemoteSensingMapLayerKey, number>;
+  const countsByKey: Record<RemoteSensingMapLayerKey, { opt: number; mod: number; str: number }> =
+    {} as Record<RemoteSensingMapLayerKey, { opt: number; mod: number; str: number }>;
+
+  for (const key of REMOTE_SENSING_MAP_KEYS) {
+    sumByKey[key] = 0;
+    countsByKey[key] = { opt: 0, mod: 0, str: 0 };
+  }
+
   let sumNdvi = 0;
   let sumNdmi = 0;
   let highCount = 0;
   let lowCount = 0;
   let poorCount = 0;
+
+  const clampVal = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
   for (let r = 0; r < gridSize; r++) {
     for (let c = 0; c < gridSize; c++) {
@@ -275,26 +371,87 @@ export function computePlotVegetationZones(
       const u = ((c + 0.5) / gridSize) * 2 - 1;
       const v = ((r + 0.5) / gridSize) * 2 - 1;
 
-      const gradient = 0.22 * (u * gx + v * gy);
-      const radialStress = -0.14 * Math.exp(-((u - 0.55 * gx) ** 2 + (v - 0.55 * gy) ** 2) * 3.2);
-      const cellNoise = (hashSeed(`${plot.plotCode}-${r}-${c}`) - 0.5) * 0.14;
-      const baseHealth = 0.58 + (seed - 0.5) * 0.12;
+      const gradient = 0.28 * (u * gx + v * gy);
+      const radialStress = -0.22 * Math.exp(-((u - 0.52 * gx) ** 2 + (v - 0.52 * gy) ** 2) * 3.0);
+      const cellNoise = (hashSeed(`${plot.plotCode}-${r}-${c}`) - 0.5) * 0.18;
+      const baseVigor = 0.56 + (seed - 0.5) * 0.16;
 
-      const ndvi = Number(Math.max(0.21, Math.min(0.86, baseHealth + gradient + radialStress + cellNoise)).toFixed(2));
-      const ndmi = Number(Math.max(0.05, Math.min(0.62, ndvi * 0.58 - 0.06)).toFixed(2));
+      // Vigor, Moisture, Nitrogen spatial drivers in [0.10 .. 0.95]
+      const vigor = clampVal(baseVigor + gradient + radialStress + cellNoise, 0.10, 0.95);
+      const moistureOffset = 0.12 * (u * gxM + v * gyM) + (hashSeed(`m-${plot.plotCode}-${r}-${c}`) - 0.5) * 0.14;
+      const nitrogenOffset = -0.10 * u + 0.10 * v + (hashSeed(`n-${plot.plotCode}-${r}-${c}`) - 0.5) * 0.14;
+
+      const moist = clampVal(vigor * 0.85 + 0.08 + moistureOffset, 0.10, 0.96);
+      const nitro = clampVal(vigor * 0.88 + 0.05 + nitrogenOffset, 0.10, 0.96);
+
+      // Synthesize Sentinel-2 BOA surface reflectances for this sub-parcel cell
+      const nir = 0.195 + 0.36 * vigor;
+      const red = 0.148 - 0.106 * vigor;
+      const green = 0.122 - 0.044 * nitro;
+      const blue = 0.068 - 0.033 * vigor;
+      const redEdge1 = Math.max(red + 0.032, 0.145 + 0.035 * nitro - 0.025 * (1 - nitro));
+      const redEdge2 = redEdge1 + 0.022 + 0.30 * Math.pow(nitro, 1.35);
+      const swir1 = 0.355 - 0.215 * moist;
+      const swir2 = swir1 * 0.52;
+      const redEdge3 = redEdge2 + 0.065;
+      const redEdge4 = nir + 0.015;
+      const canopyTempC = 35.4 - 9.4 * moist;
+      const vci = clampVal(0.16 + 0.80 * vigor, 0.10, 0.98);
+      const tci = clampVal(0.16 + 0.78 * moist, 0.10, 0.98);
+
+      const cellBands: MultispectralBands = {
+        blue,
+        green,
+        red,
+        redEdge1,
+        redEdge2,
+        redEdge3,
+        nir,
+        redEdge4,
+        swir1,
+        swir2,
+        canopyTempC,
+        tempWetC: 24.0,
+        tempDryC: 36.0,
+        vci,
+        tci
+      };
+
+      const allIndices = calculateAllRemoteSensingIndices(cellBands);
+      const cellIndexMap = {} as Record<RemoteSensingMapLayerKey, ZoneIndexReading>;
+
+      for (const key of REMOTE_SENSING_MAP_KEYS) {
+        const res = allIndices[key];
+        const colors = tierColorsForStatus(res.status);
+        cellIndexMap[key] = {
+          code: res.code,
+          name: res.name,
+          value: res.value,
+          status: res.status,
+          fillColor: colors.fillColor,
+          strokeColor: colors.strokeColor
+        };
+        sumByKey[key] += res.value;
+        if (res.status === 'OPTIMAL') countsByKey[key].opt++;
+        else if (res.status === 'MODERATE') countsByKey[key].mod++;
+        else countsByKey[key].str++;
+      }
+
+      const ndvi = Number(allIndices.ndvi.value.toFixed(2));
+      const ndmi = Number(allIndices.ndmi.value.toFixed(2));
 
       let tier: YieldTier;
       let label: string;
       let strokeColor: string;
       let fillColor: string;
 
-      if (ndvi >= 0.63) {
+      if (ndvi >= 0.62) {
         tier = 'HIGH';
         label = 'Higher Yield (Healthy Canopy)';
         strokeColor = '#15803d';
         fillColor = '#22c55e';
         highCount++;
-      } else if (ndvi >= 0.44) {
+      } else if (ndvi >= 0.42) {
         tier = 'LOW';
         label = 'Lower Yield (Moderate Stress)';
         strokeColor = '#c2410c';
@@ -321,7 +478,8 @@ export function computePlotVegetationZones(
         fillColor,
         ndvi,
         ndmi,
-        estimatedYieldTha
+        estimatedYieldTha,
+        indices: cellIndexMap
       });
     }
   }
@@ -333,6 +491,23 @@ export function computePlotVegetationZones(
   const lowYieldPct = Math.round((lowCount / total) * 100);
   const poorYieldPct = Math.max(0, 100 - highYieldPct - lowYieldPct);
   const estimatedYieldTha = Number((1.1 + meanNdvi * 3.4).toFixed(2));
+
+  const indexSummaries = {} as Record<RemoteSensingMapLayerKey, IndexLayerSummary>;
+  const firstZone = zones[0];
+  for (const key of REMOTE_SENSING_MAP_KEYS) {
+    const optPct = Math.round((countsByKey[key].opt / total) * 100);
+    const modPct = Math.round((countsByKey[key].mod / total) * 100);
+    const strPct = Math.max(0, 100 - optPct - modPct);
+    const decimals = ['ciGreen', 'ciRedEdge', 'mtci'].includes(key) ? 2 : 3;
+    indexSummaries[key] = {
+      code: firstZone?.indices[key].code || key.toUpperCase(),
+      name: firstZone?.indices[key].name || key,
+      meanValue: Number((sumByKey[key] / total).toFixed(decimals)),
+      optimalPct: optPct,
+      moderatePct: modPct,
+      stressedPct: strPct
+    };
+  }
 
   let dominantTier: YieldTier = 'HIGH';
   if (poorYieldPct >= lowYieldPct && poorYieldPct > highYieldPct) dominantTier = 'POOR';
@@ -346,6 +521,7 @@ export function computePlotVegetationZones(
     poorYieldPct,
     estimatedYieldTha,
     dominantTier,
-    zones
+    zones,
+    indexSummaries
   };
 }

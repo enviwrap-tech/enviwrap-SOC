@@ -343,7 +343,7 @@ export const FieldOperationsView: React.FC<FieldOperationsViewProps> = ({
                   </div>
                 )}
               </div>
-              <div className="h-[380px] rounded-xl overflow-hidden border border-slate-200">
+              <div className="rounded-xl overflow-hidden border border-slate-200">
                 <PlotMap
                   plots={plots}
                   selectedPlotId={activeMapPlot?.id || null}
