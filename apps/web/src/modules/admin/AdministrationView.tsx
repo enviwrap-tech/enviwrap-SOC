@@ -319,27 +319,27 @@ CREATE TABLE IF NOT EXISTS calculations (
       <div className="flex items-center gap-2 border-b border-slate-200 pb-3 text-xs font-semibold">
         <button
           onClick={() => setAdminTab('USERS')}
-          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
-            adminTab === 'USERS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+            adminTab === 'USERS' ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
           <Users className="w-3.5 h-3.5" /> Platform Users ({users.length})
         </button>
         <button
           onClick={() => setAdminTab('MATRIX')}
-          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
-            adminTab === 'MATRIX' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+            adminTab === 'MATRIX' ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> RBAC Module Matrix (Page 4)
+          <ShieldCheck className="w-3.5 h-3.5" /> RBAC Module Matrix (Page 4)
         </button>
         <button
           onClick={() => setAdminTab('DATABASE')}
-          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
-            adminTab === 'DATABASE' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+            adminTab === 'DATABASE' ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          <Database className="w-3.5 h-3.5 text-blue-600" /> PostgreSQL 18 Live Connection & Dynamic Hub
+          <Database className="w-3.5 h-3.5" /> PostgreSQL 18 Live Connection & Dynamic Hub
         </button>
       </div>
 

@@ -157,22 +157,16 @@ export const FeaturesHowItWorksPage: React.FC<FeaturesHowItWorksPageProps> = ({
             return (
               <div
                 key={feat.id}
-                className="bg-white/70 backdrop-blur-xl rounded-3xl border border-white/80 shadow-[0_8px_32px_0_rgba(15,23,42,0.06)] overflow-hidden flex flex-col justify-between hover:bg-white/85 hover:shadow-[0_20px_50px_rgba(16,185,129,0.12)] hover:-translate-y-1.5 transition-all duration-300 group"
+                className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  {/* Card Image Container with Floating Badge */}
                   <div className="h-56 sm:h-64 bg-slate-100 relative overflow-hidden">
                     <img
                       src={feat.image}
                       alt={feat.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent" />
-
-                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-xl text-xs font-bold text-slate-900 shadow-sm border border-white/80 flex items-center gap-1.5">
-                      <Icon className="w-3.5 h-3.5 text-emerald-700" />
-                      <span>{feat.badge}</span>
-                    </div>
 
                     <div className="absolute bottom-4 left-4 right-4 text-white">
                       <span className="text-[10px] font-mono text-emerald-300 font-bold uppercase tracking-wider block">
@@ -193,13 +187,13 @@ export const FeaturesHowItWorksPage: React.FC<FeaturesHowItWorksPageProps> = ({
                 </div>
 
                 {/* Read More Action Button */}
-                <div className="px-6 pb-6 sm:px-8 sm:pb-8 pt-0 border-t border-slate-100/80 mt-2 pt-4">
+                <div className="px-6 pb-6 sm:px-8 sm:pb-8 border-t border-slate-100 mt-2 pt-4">
                   <button
                     onClick={() => setSelectedFeatureId(feat.id)}
-                    className="w-full py-3.5 px-4 rounded-2xl bg-emerald-50/80 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200/80 hover:border-emerald-600 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs group-hover:shadow-md"
+                    className="w-full py-3.5 px-4 rounded-xl bg-slate-50 hover:bg-emerald-700 text-slate-800 hover:text-white border border-slate-200 hover:border-emerald-700 text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>Read More & View Full Detail</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>

@@ -145,9 +145,9 @@ export const Scope3CarbonView: React.FC<Scope3CarbonViewProps> = ({
               {onExportCsv && (
                 <button
                   onClick={onExportCsv}
-                  className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition-all flex items-center gap-2 cursor-pointer shadow-sm self-start"
+                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer self-start"
                 >
-                  <Download className="w-4 h-4 text-emerald-400" />
+                  <Download className="w-4 h-4 text-emerald-700" />
                   <span>Export Scope 3 Audit CSV</span>
                 </button>
               )}

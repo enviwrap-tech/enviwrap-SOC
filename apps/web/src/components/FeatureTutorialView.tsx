@@ -865,15 +865,15 @@ export const FeatureTutorialView: React.FC<FeatureTutorialViewProps> = ({
               </div>
 
               {/* AI Detection Visual Box */}
-              <div className="p-6 bg-slate-900 text-white rounded-2xl space-y-3 border border-slate-800">
+              <div className="p-6 bg-slate-50 text-slate-900 rounded-2xl space-y-3 border border-slate-200">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Model Inference:</span>
-                  <span className="font-mono text-emerald-400 font-bold">MobileNetV4-AgriMRV</span>
+                  <span className="text-slate-500">Model Inference:</span>
+                  <span className="font-mono text-emerald-700 font-bold">MobileNetV4-AgriMRV</span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Classification Confidence:</span>
-                  <span className="text-xl font-black text-emerald-400 font-mono">
+                  <span className="text-slate-500">Classification Confidence:</span>
+                  <span className="text-xl font-black text-emerald-700 font-mono">
                     {simPractice === 'AWD' && '97.4% Match'}
                     {simPractice === 'BIOCHAR' && '96.1% Match'}
                     {simPractice === 'MULCH' && '95.8% Match'}
@@ -881,11 +881,11 @@ export const FeatureTutorialView: React.FC<FeatureTutorialViewProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Anti-Tamper Heuristic:</span>
-                  <span className="font-mono text-emerald-300 font-bold">Score: 0.02 (Zero Manipulation)</span>
+                  <span className="text-slate-500">Anti-Tamper Heuristic:</span>
+                  <span className="font-mono text-emerald-700 font-bold">Score: 0.02 (Zero Manipulation)</span>
                 </div>
 
-                <div className="pt-2 border-t border-slate-800 text-[11px] text-slate-300 font-mono">
+                <div className="pt-2 border-t border-slate-200 text-[11px] text-slate-600 font-mono">
                   &gt; Visual Keypoints: Depth -5.2cm &bull; Mud cracks verified &bull; Absence of stagnant flood confirmed
                 </div>
               </div>
@@ -953,8 +953,8 @@ export const FeatureTutorialView: React.FC<FeatureTutorialViewProps> = ({
                 <span>Enterprise Assurance Standard:</span>
                 <span className="text-emerald-700">{currentFeature.badge}</span>
               </div>
-              <div className="p-4 bg-slate-900 text-emerald-300 rounded-xl text-xs leading-relaxed">
-                Authorized Enterprise Roles: {currentFeature.targetRoles.join(', ')}
+              <div className="p-4 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs leading-relaxed">
+                Authorized Enterprise Roles: <b className="text-emerald-700">{currentFeature.targetRoles.join(', ')}</b>
               </div>
             </div>
           )}
@@ -967,7 +967,7 @@ export const FeatureTutorialView: React.FC<FeatureTutorialViewProps> = ({
           onClick={() => {
             if (onSelectFeature) onSelectFeature(prevId);
           }}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Previous Feature Tutorial</span>
@@ -984,7 +984,7 @@ export const FeatureTutorialView: React.FC<FeatureTutorialViewProps> = ({
           onClick={() => {
             if (onSelectFeature) onSelectFeature(nextId);
           }}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>Next Feature Tutorial</span>
           <ArrowRight className="w-4 h-4" />

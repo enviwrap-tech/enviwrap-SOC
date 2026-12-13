@@ -170,7 +170,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
             return (
               <div
                 key={idx}
-                className="bg-white/80 backdrop-blur-xl p-7 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all space-y-3"
+                className="bg-white p-7 rounded-2xl border border-slate-200 space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-200/60 shadow-xs">

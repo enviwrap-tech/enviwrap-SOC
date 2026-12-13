@@ -501,41 +501,38 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
           {/* Real-time Alert Notification Button */}
           <button
             onClick={() => setIsAlertDrawerOpen(true)}
-            className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/90 transition-all flex items-center gap-1.5 text-xs font-bold relative cursor-pointer"
+            className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-colors flex items-center gap-1.5 text-xs font-semibold relative cursor-pointer"
             title="Open Security & MRV Alert Notifications"
           >
             <Bell className="w-4 h-4 text-emerald-700" />
-            <span className="hidden md:inline">{isTa ? 'அறிவிப்புகள்' : 'Alerts'}</span>
-            <span className="w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center">
-              3
-            </span>
+            <span className="hidden md:inline">{isTa ? 'அறிவிப்புகள் (3)' : 'Alerts (3)'}</span>
           </button>
 
           {/* Download Field + Map + 14 Indices + Advisory PDF Button */}
           <button
             type="button"
             onClick={handleDownloadFarmerReportPdf}
-            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-800 transition-all flex items-center gap-1.5 text-xs font-bold shadow-xs cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 transition-colors flex items-center gap-1.5 text-xs font-bold cursor-pointer"
             title={isTa ? 'வரைபடம், 14 குறியீடுகள் & ஆலோசனை PDF பதிவிறக்கம்' : 'Download Map, 14 Indices & Suggestions PDF'}
           >
-            <Download className="w-3.5 h-3.5 text-emerald-400" />
+            <Download className="w-3.5 h-3.5 text-emerald-700" />
             <span className="hidden sm:inline">{isTa ? 'PDF அறிக்கை' : 'Report PDF'}</span>
           </button>
 
           {/* Satellite Console Button */}
           <button
             onClick={() => setIsFieldSatelliteModalOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 transition-all flex items-center gap-1.5 text-xs font-bold shadow-2xs cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
             title="Open Field Satellite View Console"
           >
-            <Satellite className="w-3.5 h-3.5 text-sky-600" />
+            <Satellite className="w-3.5 h-3.5 text-emerald-700" />
             <span className="hidden sm:inline">{isTa ? 'நிற வரைபடம்' : 'Yield Map'}</span>
           </button>
 
           {/* TN Patta-Chitta & FMB GIS Button */}
           <button
             onClick={() => setIsPattaChittaModalOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-500 transition-all flex items-center gap-1.5 text-xs font-bold shadow-xs cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white transition-colors flex items-center gap-1.5 text-xs font-bold cursor-pointer"
             title="Tamil Nadu Government Patta-Chitta & FMB GIS Portal"
           >
             <Building2 className="w-3.5 h-3.5 text-white" />
@@ -657,7 +654,7 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
       </div>
 
       {/* 3. MAIN BODY CONTAINER */}
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 mt-5 space-y-6">
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 mt-8 space-y-8">
         {/* TAB 0: SIMPLE FARMER HOME + YIELD COLOR MAP */}
         {activeTab === 'LIVE_DASHBOARD' && (
           <LiveFarmTelemetryDashboard

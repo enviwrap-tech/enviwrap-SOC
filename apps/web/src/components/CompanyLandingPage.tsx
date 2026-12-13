@@ -630,7 +630,7 @@ export const CompanyLandingPage: React.FC<CompanyLandingPageProps> = ({
           {pillars.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white/95 backdrop-blur-md rounded-3xl p-7 border border-slate-200/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all space-y-5 relative overflow-hidden"
+              className="bg-white rounded-2xl p-7 border border-slate-200 space-y-5 relative overflow-hidden"
             >
               <div className={`h-1.5 w-full bg-gradient-to-r ${item.bar} rounded-full`} />
               <div className="flex items-start justify-between gap-4 pt-1">

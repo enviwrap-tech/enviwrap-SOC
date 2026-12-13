@@ -144,18 +144,18 @@ export const BiogasReadingModal: React.FC<BiogasReadingModalProps> = ({
           </div>
 
           {/* Real-time calculation preview card */}
-          <div className="p-3.5 bg-slate-900 text-white rounded-xl border border-slate-800 space-y-2">
+          <div className="p-4 bg-slate-50 text-slate-900 rounded-xl border border-slate-200 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-slate-200 flex items-center gap-1.5 text-xs">
-                <Flame className="w-4 h-4 text-amber-400" /> Methane Abatement Output
+              <span className="font-semibold text-slate-800 flex items-center gap-1.5 text-xs">
+                <Flame className="w-4 h-4 text-amber-600" /> Methane Abatement Output
               </span>
-              <span className="text-[11px] font-mono text-slate-400">GWP CH₄ = 28</span>
+              <span className="text-[11px] font-mono text-slate-500">GWP CH₄ = 28</span>
             </div>
             <div className="flex items-baseline justify-between pt-1">
-              <span className="text-slate-400 text-xs">Daily Carbon Abatement:</span>
-              <span className="text-xl font-bold text-emerald-400">+{avoidedTco2e} tCO₂e</span>
+              <span className="text-slate-600 text-xs">Daily Carbon Abatement:</span>
+              <span className="text-xl font-bold text-emerald-700">+{avoidedTco2e} tCO₂e</span>
             </div>
-            <div className="text-[11px] text-slate-400">
+            <div className="text-[11px] text-slate-500">
               Based on {volumeM3} m³ gas volume with {methanePct}% CH₄ concentration.
             </div>
           </div>
@@ -170,7 +170,7 @@ export const BiogasReadingModal: React.FC<BiogasReadingModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-slate-900 hover:bg-black text-white rounded-xl font-semibold shadow-sm transition-all"
+              className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-semibold transition-colors cursor-pointer"
             >
               Commit Meter Reading
             </button>

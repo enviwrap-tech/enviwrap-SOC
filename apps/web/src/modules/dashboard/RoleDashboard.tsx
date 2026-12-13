@@ -134,9 +134,9 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Executive Welcome Header with Easy-Access Role Shortcuts */}
-      <div className="bg-gradient-to-r from-white via-white to-emerald-50/60 p-6 sm:p-7 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+      <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2.5">
             <img
@@ -291,20 +291,20 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               </div>
             </div>
 
-            <div className="bg-slate-900 text-white p-6 rounded-2xl border border-slate-800 space-y-3">
-              <h4 className="font-bold text-sm text-emerald-400">Database Diagnostic</h4>
-              <div className="text-xs space-y-2 text-slate-300">
-                <div className="flex justify-between border-b border-slate-800 pb-1">
-                  <span>Connection:</span> <b className="text-emerald-400">CONNECTED</b>
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-3">
+              <h4 className="font-bold text-sm text-emerald-700">Database Diagnostic</h4>
+              <div className="text-xs space-y-2.5 text-slate-600">
+                <div className="flex justify-between border-b border-slate-100 pb-1.5">
+                  <span>Connection:</span> <b className="text-emerald-700">CONNECTED</b>
                 </div>
-                <div className="flex justify-between border-b border-slate-800 pb-1">
-                  <span>Persistence:</span> <span>JSON/ACID Disk</span>
+                <div className="flex justify-between border-b border-slate-100 pb-1.5">
+                  <span>Persistence:</span> <span className="font-semibold text-slate-800">JSON/ACID Disk</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-800 pb-1">
-                  <span>Plots PostGIS:</span> <span>{metrics.totalPlots} Polygons</span>
+                <div className="flex justify-between border-b border-slate-100 pb-1.5">
+                  <span>Plots PostGIS:</span> <span className="font-semibold text-slate-800">{metrics.totalPlots} Polygons</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Farmers:</span> <span>{metrics.totalFarmers} Registered</span>
+                  <span>Farmers:</span> <span className="font-semibold text-slate-800">{metrics.totalFarmers} Registered</span>
                 </div>
               </div>
             </div>
@@ -357,7 +357,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 <p className="text-slate-500 text-[11px]">Audit 2026 Q3 Kharif carbon reductions and publish certificates for corporate customers.</p>
                 <button
                   onClick={() => onNavigateTab('REPORTS_AUDIT')}
-                  className="px-3 py-1.5 bg-slate-900 text-white font-bold rounded-lg mt-1"
+                  className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-bold rounded-lg mt-1 cursor-pointer"
                 >
                   Review Declarations
                 </button>
@@ -367,7 +367,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 <p className="text-slate-500 text-[11px]">Track Kinathukadavu and Negamam practice submissions and farmer consent records.</p>
                 <button
                   onClick={() => onNavigateTab('FIELD_OPERATIONS')}
-                  className="px-3 py-1.5 bg-emerald-800 text-white font-bold rounded-lg mt-1"
+                  className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg mt-1 cursor-pointer"
                 >
                   Field Operations
                 </button>
@@ -377,7 +377,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 <p className="text-slate-500 text-[11px]">{metrics.pendingReviewsCount} practice submissions awaiting auditor confirmation.</p>
                 <button
                   onClick={() => onNavigateTab('REVIEW_APPROVALS')}
-                  className="px-3 py-1.5 bg-slate-900 text-white font-bold rounded-lg mt-1"
+                  className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-bold rounded-lg mt-1 cursor-pointer"
                 >
                   Open Review Desk
                 </button>
@@ -529,7 +529,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 </span>
                 <button
                   onClick={() => onNavigateTab('FIELD_OPERATIONS')}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-black text-white shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>Open Operations Desk</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -595,7 +595,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                               if (onSelectFarmer) onSelectFarmer(f.id);
                               onNavigateTab('FIELD_OPERATIONS');
                             }}
-                            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-black text-white shadow-2xs transition-all inline-flex items-center gap-1 cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 transition-colors inline-flex items-center gap-1 cursor-pointer"
                           >
                             <span>Inspect Land &amp; SOC</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -657,7 +657,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 <p className="text-slate-500 text-[11px]">Inspect geotagged fertilizer invoices and tillage machinery logs uploaded by field officers.</p>
                 <button
                   onClick={() => onNavigateTab('EVIDENCE_CENTRE')}
-                  className="px-3 py-1.5 bg-slate-900 text-white font-bold rounded-lg"
+                  className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-bold rounded-lg cursor-pointer"
                 >
                   Inspect Evidence Vault
                 </button>
@@ -711,7 +711,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 <p className="text-slate-500 text-[11px]">Compute direct/indirect soil N₂O emissions, avoided open burning, and tillage diesel savings.</p>
                 <button
                   onClick={() => onNavigateTab('TECHNICAL_WORKSPACE')}
-                  className="px-3 py-1.5 bg-slate-900 text-white font-bold rounded-lg"
+                  className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg cursor-pointer"
                 >
                   Execute Calculation Run
                 </button>
@@ -721,7 +721,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 <p className="text-slate-500 text-[11px]">Inspect vegetation indices and moisture signatures across the crop growing cycle.</p>
                 <button
                   onClick={() => onNavigateTab('TECHNICAL_WORKSPACE')}
-                  className="px-3 py-1.5 bg-slate-900 text-white font-bold rounded-lg"
+                  className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-bold rounded-lg cursor-pointer"
                 >
                   Open Plot Explorer
                 </button>
@@ -807,9 +807,9 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               <h3 className="font-bold text-slate-900 text-sm">Auditor Verification Desk Actions</h3>
               <button
                 onClick={() => onNavigateTab('REVIEW_APPROVALS')}
-                className="px-3.5 py-1.5 bg-slate-900 text-white font-bold rounded-xl text-xs flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
               >
-                <ShieldCheck className="w-4 h-4 text-emerald-400" /> Open Review Desk
+                <ShieldCheck className="w-4 h-4" /> Open Review Desk
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -818,7 +818,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 <p className="text-slate-500 text-[11px]">Compare farmer declarations against Sentinel-2 NDVI vegetative health and invoice metadata.</p>
                 <button
                   onClick={() => onNavigateTab('REVIEW_APPROVALS')}
-                  className="px-3 py-1.5 bg-emerald-800 text-white font-bold rounded-lg"
+                  className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg cursor-pointer"
                 >
                   Review Pending Submissions
                 </button>
@@ -828,7 +828,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 <p className="text-slate-500 text-[11px]">Download official CSV dataset and sign verification certificates with cryptographic hash.</p>
                 <button
                   onClick={() => onNavigateTab('REPORTS_AUDIT')}
-                  className="px-3 py-1.5 bg-slate-900 text-white font-bold rounded-lg"
+                  className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-bold rounded-lg cursor-pointer"
                 >
                   Export Audit Reports
                 </button>
@@ -936,39 +936,23 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
       )}
 
       {/* Universal Satellite Plot Map & Vegetation Yield Differentiation (All Logins) */}
-      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-              <Satellite className="w-5 h-5 text-emerald-700" />
-              {isTa
-                ? 'செயற்கைக்கோள் நில வரைபடம் & மகசூல் நிற வேறுபாடு'
-                : 'Interactive Plot Map & Vegetation Yield Differentiation'}
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {isTa
-                ? 'கீழே உள்ள எந்த நிலத்தையும் தேர்வு செய்து பயிர் மகசூல் நிலையை நிறம் மூலம் காணலாம்'
-                : 'Select any field below to inspect Sentinel-2 sub-parcel yield zoning across all programme plots'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              {isTa ? 'பச்சை = அதிக மகசூல்' : 'Green = Higher Yield'}
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200">
-              <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
-              {isTa ? 'ஆரஞ்சு = குறைந்த மகசூல்' : 'Orange = Lower Yield'}
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-              {isTa ? 'சிவப்பு = மிகக் குறைந்த மகசூல்' : 'Red = Very Poor Yield'}
-            </span>
-          </div>
+      <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
+        <div>
+          <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+            <Satellite className="w-5 h-5 text-emerald-700" />
+            {isTa
+              ? 'செயற்கைக்கோள் நில வரைபடம் & 14 குறியீடுகள்'
+              : 'Interactive Plot Map & 14 Satellite Index Layers'}
+          </h3>
+          <p className="text-xs text-slate-500 mt-1">
+            {isTa
+              ? 'கீழே உள்ள நிலத்தை தேர்வு செய்து, வலது பக்கத்தில் உள்ள 14 குறியீடுகளில் ஒன்றை கிளிக் செய்து பார்க்கலாம்'
+              : 'Select any field below and choose from the 14 index layers on the right side panel to differentiate land performance.'}
+          </p>
         </div>
 
         {/* Plot Chooser Strip */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {mapPlots.map(plot => {
             const isSelected = activeMapPlot?.id === plot.id;
             return (
@@ -976,10 +960,10 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 key={plot.id}
                 type="button"
                 onClick={() => setSelectedMapPlotId(plot.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors flex items-center gap-2 cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300'
+                    ? 'bg-emerald-700 text-white border-emerald-700'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white'
                 }`}
               >
                 <MapPin className="w-3.5 h-3.5" />
@@ -993,49 +977,50 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
         </div>
 
         {activeVegSummary && activeMapPlot && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-              <div className="text-emerald-700 font-semibold">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="text-slate-500 font-semibold flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-green-500" />
                 {isTa ? 'அதிக மகசூல் பகுதி' : 'Higher Yield Area'}
               </div>
-              <div className="text-lg font-extrabold text-emerald-900 mt-0.5">
+              <div className="text-lg font-extrabold text-slate-900 mt-1">
                 {activeVegSummary.highYieldPct}%
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-orange-50 border border-orange-200">
-              <div className="text-orange-700 font-semibold">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="text-slate-500 font-semibold flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-orange-500" />
                 {isTa ? 'குறைந்த மகசூல் பகுதி' : 'Lower Yield Area'}
               </div>
-              <div className="text-lg font-extrabold text-orange-900 mt-0.5">
+              <div className="text-lg font-extrabold text-slate-900 mt-1">
                 {activeVegSummary.lowYieldPct}%
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200">
-              <div className="text-rose-700 font-semibold">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="text-slate-500 font-semibold flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-red-500" />
                 {isTa ? 'மிகக் குறைந்த மகசூல்' : 'Very Poor Yield'}
               </div>
-              <div className="text-lg font-extrabold text-rose-900 mt-0.5">
+              <div className="text-lg font-extrabold text-slate-900 mt-1">
                 {activeVegSummary.poorYieldPct}%
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-slate-600 font-semibold">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="text-slate-500 font-semibold">
                 {isTa ? 'சராசரி NDVI / பயிர்' : 'Mean NDVI / Crop'}
               </div>
-              <div className="text-sm font-extrabold text-slate-900 mt-0.5 truncate">
-                {activeVegSummary.meanNdvi.toFixed(2)} • {activeMapPlot.currentCrop || 'Active Plot'}
+              <div className="text-sm font-extrabold text-slate-900 mt-1 truncate">
+                {activeVegSummary.meanNdvi.toFixed(2)} &bull; {activeMapPlot.currentCrop || 'Active Plot'}
               </div>
             </div>
           </div>
         )}
 
-        <div className="rounded-xl overflow-hidden border border-slate-200">
-          <PlotMap
-            plots={mapPlots}
-            selectedPlotId={activeMapPlot?.id || null}
-            onSelectPlot={plot => setSelectedMapPlotId(plot.id)}
-          />
-        </div>
+        <PlotMap
+          plots={mapPlots}
+          selectedPlotId={activeMapPlot?.id || null}
+          onSelectPlot={plot => setSelectedMapPlotId(plot.id)}
+        />
       </div>
     </div>
   );

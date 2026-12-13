@@ -125,7 +125,7 @@ export const GroundVsSatelliteComparisonView: React.FC<GroundVsSatelliteComparis
           {onOpenNewTestModal && (
             <button
               onClick={onOpenNewTestModal}
-              className="ml-auto px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-black text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
+              className="ml-auto px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs transition-colors cursor-pointer"
             >
               + Record Ground Test
             </button>
@@ -227,46 +227,34 @@ export const GroundVsSatelliteComparisonView: React.FC<GroundVsSatelliteComparis
       </div>
 
       {/* AI AGRONOMIC ADVISORY MODEL SECTION (The User Request) */}
-      <div className="bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl space-y-6 border border-emerald-800/40 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
+      <div className="bg-white rounded-2xl p-6 sm:p-8 text-slate-900 space-y-6 border border-slate-200">
         {/* AI Header */}
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-400/30">
-                <BrainCircuit className="w-5 h-5 text-emerald-400" />
-              </span>
-              <span className="text-xs font-mono tracking-widest text-emerald-400 uppercase font-bold">
+              <BrainCircuit className="w-5 h-5 text-emerald-700" />
+              <span className="text-xs font-mono tracking-wider text-emerald-700 uppercase font-bold">
                 {advisory.aiModelName}
               </span>
             </div>
-            <h3 className="text-2xl font-extrabold tracking-tight">
+            <h3 className="text-xl font-extrabold tracking-tight text-slate-900">
               AI Agronomic Advisory & Field Suggestions
             </h3>
-            <p className="text-xs text-slate-300">
-              Dual-Neural multi-modal inference combining ground laboratory chemistry with spaceborne 14-index spectral signatures.
+            <p className="text-xs text-slate-500">
+              Combining ground laboratory chemistry with spaceborne 14-index spectral signatures.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="bg-white/10 px-3.5 py-2 rounded-2xl border border-white/10 text-right">
-              <span className="text-[10px] text-slate-400 block font-bold uppercase">Confidence</span>
-              <span className="font-mono text-base font-extrabold text-emerald-400">
+          <div className="flex items-center gap-4 text-right">
+            <div className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
+              <span className="text-[10px] text-slate-500 block font-bold uppercase">Confidence</span>
+              <span className="font-mono text-base font-extrabold text-emerald-700">
                 {advisory.modelConfidencePct}%
               </span>
             </div>
-            <div className="bg-white/10 px-3.5 py-2 rounded-2xl border border-white/10 text-right">
-              <span className="text-[10px] text-slate-400 block font-bold uppercase">Stress Index</span>
-              <span
-                className={`font-mono text-xs font-bold px-2 py-0.5 rounded-full inline-block mt-0.5 ${
-                  advisory.stressLevel === 'NONE'
-                    ? 'bg-emerald-500/30 text-emerald-300'
-                    : advisory.stressLevel === 'LOW'
-                    ? 'bg-blue-500/30 text-blue-300'
-                    : 'bg-amber-500/30 text-amber-300'
-                }`}
-              >
+            <div className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200">
+              <span className="text-[10px] text-slate-500 block font-bold uppercase">Stress Index</span>
+              <span className="font-mono text-sm font-bold text-slate-800 block mt-0.5">
                 {advisory.stressLevel}
               </span>
             </div>
@@ -274,110 +262,110 @@ export const GroundVsSatelliteComparisonView: React.FC<GroundVsSatelliteComparis
         </div>
 
         {/* Primary Diagnosis Box */}
-        <div className="relative z-10 bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center gap-3 text-white">
-          <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-center gap-3">
+          <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0" />
           <div>
-            <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider block">
+            <span className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider block">
               Field Agronomy Assessment
             </span>
-            <span className="text-sm font-bold text-white">
+            <span className="text-sm font-bold text-slate-900">
               {advisory.primaryDiagnosis}
             </span>
           </div>
         </div>
 
-        {/* 4 Actionable Farm Management Cards */}
-        <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Card 1: Precision Irrigation Scheduling */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-            <div className="flex items-center gap-2 text-blue-400 pb-2 border-b border-slate-800">
+        {/* 4 Clean White Actionable Farm Management Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Card 1 */}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+            <div className="flex items-center gap-2 text-sky-700 pb-2 border-b border-slate-200">
               <Droplets className="w-4 h-4" />
-              <h4 className="font-bold text-xs uppercase tracking-wider text-blue-300">
+              <h4 className="font-bold text-xs uppercase tracking-wider text-slate-800">
                 1. Irrigation & Water Management
               </h4>
             </div>
-            <ul className="space-y-2 text-xs text-slate-200">
+            <ul className="space-y-2 text-xs text-slate-700">
               {advisory.irrigationSuggestions.map((rec, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400 mt-1.5 shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-600 mt-1.5 shrink-0" />
                   <span className="leading-relaxed">{rec}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Card 2: Fertilizer & Nutrient Prescription */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-            <div className="flex items-center gap-2 text-emerald-400 pb-2 border-b border-slate-800">
+          {/* Card 2 */}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+            <div className="flex items-center gap-2 text-emerald-700 pb-2 border-b border-slate-200">
               <Sprout className="w-4 h-4" />
-              <h4 className="font-bold text-xs uppercase tracking-wider text-emerald-300">
+              <h4 className="font-bold text-xs uppercase tracking-wider text-slate-800">
                 2. Fertilizer & Nutrient Management
               </h4>
             </div>
-            <ul className="space-y-2 text-xs text-slate-200">
+            <ul className="space-y-2 text-xs text-slate-700">
               {advisory.fertilizerPrescriptions.map((rec, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mt-1.5 shrink-0" />
                   <span className="leading-relaxed">{rec}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Card 3: Soil Carbon & Health Interventions */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-            <div className="flex items-center gap-2 text-amber-400 pb-2 border-b border-slate-800">
+          {/* Card 3 */}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+            <div className="flex items-center gap-2 text-amber-700 pb-2 border-b border-slate-200">
               <TestTube className="w-4 h-4" />
-              <h4 className="font-bold text-xs uppercase tracking-wider text-amber-300">
+              <h4 className="font-bold text-xs uppercase tracking-wider text-slate-800">
                 3. Soil Organic Carbon & Soil Health
               </h4>
             </div>
-            <ul className="space-y-2 text-xs text-slate-200">
+            <ul className="space-y-2 text-xs text-slate-700">
               {advisory.soilHealthRecommendations.map((rec, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-1.5 shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-600 mt-1.5 shrink-0" />
                   <span className="leading-relaxed">{rec}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Card 4: Yield Projection & Carbon Sequestration Potential */}
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3 flex flex-col justify-between">
+          {/* Card 4 */}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 text-teal-400 pb-2 border-b border-slate-800">
+              <div className="flex items-center gap-2 text-emerald-700 pb-2 border-b border-slate-200">
                 <TrendingUp className="w-4 h-4" />
-                <h4 className="font-bold text-xs uppercase tracking-wider text-teal-300">
+                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-800">
                   4. Yield Projection & Carbon Value
                 </h4>
               </div>
 
               <div className="grid grid-cols-2 gap-3 mt-3">
-                <div className="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
-                  <span className="text-[10px] text-slate-400 block font-semibold">Predicted Yield</span>
-                  <span className="font-mono text-base font-bold text-teal-300">
+                <div className="bg-white p-3 rounded-lg border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block font-semibold">Predicted Yield</span>
+                  <span className="font-mono text-base font-bold text-slate-900">
                     {advisory.yieldProjection.predictedYieldQtlAcre} Qtl/Ac
                   </span>
-                  <span className="text-[10px] text-emerald-400 block mt-0.5">
+                  <span className="text-[10px] text-emerald-700 block mt-0.5">
                     ({advisory.yieldProjection.varianceVsHistoricalPct > 0 ? '+' : ''}
                     {advisory.yieldProjection.varianceVsHistoricalPct}% vs Hist)
                   </span>
                 </div>
 
-                <div className="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700">
-                  <span className="text-[10px] text-slate-400 block font-semibold">Carbon Potential</span>
-                  <span className="font-mono text-base font-bold text-emerald-400">
+                <div className="bg-white p-3 rounded-lg border border-slate-200">
+                  <span className="text-[10px] text-slate-500 block font-semibold">Carbon Potential</span>
+                  <span className="font-mono text-base font-bold text-emerald-700">
                     +{advisory.carbonCreditImpact.potentialAdditionalityTco2e} tCO₂e/ha
                   </span>
-                  <span className="text-[10px] text-slate-400 block mt-0.5">
+                  <span className="text-[10px] text-slate-500 block mt-0.5">
                     Verified Insetting
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-white/10 text-[11px] text-slate-300">
-              <span className="font-bold text-white">Eligible Practices: </span>
+            <div className="pt-2 border-t border-slate-200 text-xs text-slate-600">
+              <span className="font-bold text-slate-900">Eligible Practices: </span>
               <span>{advisory.carbonCreditImpact.suggestedPractices.join(', ')}</span>
             </div>
           </div>

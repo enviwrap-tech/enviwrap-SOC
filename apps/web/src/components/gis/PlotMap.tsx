@@ -265,7 +265,7 @@ export const PlotMap: React.FC<PlotMapProps> = ({
             fillOpacity: 0.64
           });
 
-          const tooltipHtml = idxReading
+          const popupHtml = idxReading
             ? (() => {
                 const taMeta = REMOTE_SENSING_INDEX_TA[idxReading.code];
                 const statusText = isTa
@@ -275,19 +275,19 @@ export const PlotMap: React.FC<PlotMapProps> = ({
                   isTa && taMeta
                     ? `${idxReading.code} (${taMeta.nameTa})`
                     : `${idxReading.code} — ${idxReading.name}`;
-                return `<div style="font-size:11px;font-weight:600;max-width:240px;">
-                   <span style="color:${strokeColor}">●</span> <b>${idxReading.code}: ${idxReading.value}</b> (${statusText})<br/>
-                   <span style="color:#475569;font-size:10px;">${titleText}</span><br/>
-                   NDVI: <b>${zone.ndvi}</b> &bull; NDMI: <b>${zone.ndmi}</b> &bull; ${zone.estimatedYieldTha} t/ha
+                return `<div style="font-size:12px;line-height:1.5;max-width:250px;">
+                   <div><span style="color:${strokeColor}">●</span> <b>${idxReading.code}: ${idxReading.value}</b> (${statusText})</div>
+                   <div style="color:#475569;font-size:11px;margin-top:2px;">${titleText}</div>
+                   <div style="margin-top:4px;font-size:11px;">NDVI: <b>${zone.ndvi}</b> &bull; NDMI: <b>${zone.ndmi}</b> &bull; ${zone.estimatedYieldTha} t/ha</div>
                  </div>`;
               })()
-            : `<div style="font-size:11px;font-weight:600;">
-                 <span style="color:${strokeColor}">●</span> ${zone.label}<br/>
-                 NDVI: <b>${zone.ndvi}</b> &bull; EVI: <b>${zone.indices.evi.value}</b> &bull; NDRE: <b>${zone.indices.ndre.value}</b><br/>
-                 ${isTa ? 'மகசூல்' : 'Est. Yield'}: <b>${zone.estimatedYieldTha} t/ha</b>
+            : `<div style="font-size:12px;line-height:1.5;">
+                 <div><span style="color:${strokeColor}">●</span> <b>${zone.label}</b></div>
+                 <div style="margin-top:3px;font-size:11px;">NDVI: <b>${zone.ndvi}</b> &bull; EVI: <b>${zone.indices.evi.value}</b> &bull; NDRE: <b>${zone.indices.ndre.value}</b></div>
+                 <div style="font-size:11px;">${isTa ? 'மகசூல்' : 'Est. Yield'}: <b>${zone.estimatedYieldTha} t/ha</b></div>
                </div>`;
 
-          cellPoly.bindTooltip(tooltipHtml, { sticky: true });
+          cellPoly.bindPopup(popupHtml);
 
           cellPoly.on('click', () => {
             if (onSelectPlot) onSelectPlot(plot);
@@ -328,37 +328,40 @@ export const PlotMap: React.FC<PlotMapProps> = ({
     : activeZonesSummary?.poorYieldPct;
 
   return (
-    <div className="w-full rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm bg-white">
-      {/* 1. CLEAN DEDICATED TOP TOOLBAR (Zero floating overlays blocking map or side list) */}
-      <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-900 text-white font-bold">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+    <div className="w-full rounded-2xl overflow-hidden border border-slate-200 bg-white">
+      {/* 1. CLEAN LIGHT TOP BAR (No dark/black labels, no colored pill clutter) */}
+      <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <div className="flex items-center gap-2 font-bold text-slate-900">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
             <span>
-              {activePlot ? `${activePlot.plotCode} (${activePlot.areaHa.toFixed(2)} Ha)` : 'Sentinel-2 Live'}
+              {activePlot ? `${activePlot.plotCode} (${activePlot.areaHa.toFixed(2)} Ha)` : 'Sentinel-2 Field View'}
             </span>
-          </span>
+          </div>
 
           {activeZonesSummary && (
-            <span className="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 font-mono font-bold">
-              {activeIdxSummary
-                ? `${activeIdxSummary.code}: ${activeIdxSummary.meanValue}`
-                : `NDVI: ${activeZonesSummary.meanNdvi} • ${activeZonesSummary.estimatedYieldTha} t/ha`}
-            </span>
+            <>
+              <span className="text-slate-300">|</span>
+              <span className="text-xs font-mono font-semibold text-slate-600">
+                {activeIdxSummary
+                  ? `${activeIdxSummary.code}: ${activeIdxSummary.meanValue}`
+                  : `NDVI ${activeZonesSummary.meanNdvi} • ${activeZonesSummary.estimatedYieldTha} t/ha`}
+              </span>
+            </>
           )}
         </div>
 
-        {/* Basemap Switcher */}
-        <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
+        {/* Clean Basemap Switcher */}
+        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
           {(['SATELLITE', 'STREET', 'TERRAIN'] as const).map(bm => (
             <button
               key={bm}
               type="button"
               onClick={() => setBasemap(bm)}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
                 basemap === bm
-                  ? 'bg-emerald-600 text-white shadow-2xs'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  ? 'bg-white text-slate-900 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {bm === 'SATELLITE'
@@ -371,39 +374,39 @@ export const PlotMap: React.FC<PlotMapProps> = ({
         </div>
       </div>
 
-      {/* 2. CLEAN SIDE-BY-SIDE GRID (Map always 67% Left, 14-Index Side Panel always 33% Right on Tablet/Desktop) */}
+      {/* 2. CLEAN SIDE-BY-SIDE GRID */}
       <div className="grid grid-cols-1 md:grid-cols-12">
-        {/* LEFT: PURE INTERACTIVE MAP + CLEAN LEGEND FOOTER BELOW */}
-        <div className="md:col-span-8 flex flex-col min-w-0 bg-slate-900">
-          <div ref={mapContainerRef} className="w-full h-[420px] md:h-[470px] z-0" />
+        {/* LEFT: SPACIOUS INTERACTIVE MAP + LIGHT LEGEND BAR */}
+        <div className="md:col-span-8 flex flex-col min-w-0 bg-slate-100">
+          <div ref={mapContainerRef} className="w-full h-[430px] md:h-[480px] z-0" />
 
-          {/* Clean Color Legend Bar right underneath the map (never overlaps the map or side panel) */}
-          <div className="px-4 py-2.5 bg-slate-900 border-t border-slate-800 text-white text-xs flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+          {/* Clean Light Legend Footer */}
+          <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 text-slate-700 text-xs flex flex-wrap items-center justify-between gap-3">
+            <span className="font-bold text-slate-500 uppercase tracking-wider text-[11px]">
               {activeIdxSummary
-                ? `${activeIdxSummary.code}${isTa ? ' நிலை:' : ' Zones:'}`
+                ? `${activeIdxSummary.code}${isTa ? ' நில நிலை' : ' Land Zones'}`
                 : viewMode === 'OUTLINE'
-                ? isTa ? 'நில எல்லை:' : 'Parcel Outline:'
-                : isTa ? 'மகசூல் வேறுபாடு:' : 'Yield Zones:'}
+                ? isTa ? 'நில எல்லை' : 'Parcel Outline'
+                : isTa ? 'மகசூல் நிற வேறுபாடு' : 'Yield Zones'}
             </span>
 
-            <div className="flex flex-wrap items-center gap-4 font-semibold">
-              <span className="inline-flex items-center gap-1.5 text-green-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-green-500" />
+            <div className="flex flex-wrap items-center gap-5 font-semibold">
+              <span className="inline-flex items-center gap-1.5 text-slate-800">
+                <span className="w-3 h-3 rounded-sm bg-green-500" />
                 {activeIdxSummary
                   ? isTa ? 'சிறந்தது' : 'Optimal'
                   : isTa ? 'அதிக மகசூல்' : 'Higher Yield'}
                 {legendHighPct !== undefined ? ` (${legendHighPct}%)` : ''}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-orange-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+              <span className="inline-flex items-center gap-1.5 text-slate-800">
+                <span className="w-3 h-3 rounded-sm bg-orange-500" />
                 {activeIdxSummary
                   ? isTa ? 'மிதமானது' : 'Moderate'
                   : isTa ? 'குறைந்த மகசூல்' : 'Lower Yield'}
                 {legendLowPct !== undefined ? ` (${legendLowPct}%)` : ''}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-red-300">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
+              <span className="inline-flex items-center gap-1.5 text-slate-800">
+                <span className="w-3 h-3 rounded-sm bg-red-500" />
                 {activeIdxSummary
                   ? isTa ? 'கவனம் தேவை' : 'Stressed'
                   : isTa ? 'மிகக் குறைவு' : 'Very Poor'}
@@ -413,30 +416,23 @@ export const PlotMap: React.FC<PlotMapProps> = ({
           </div>
         </div>
 
-        {/* RIGHT SIDE PANEL: ALWAYS VISIBLE SIDE-BY-SIDE WITH CLEAN 14-INDEX LIST */}
-        <aside className="md:col-span-4 bg-slate-50 border-t md:border-t-0 md:border-l border-slate-200 flex flex-col h-[420px] md:h-[514px] min-w-0">
-          {/* Panel Header */}
-          <div className="px-3.5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <Layers className="w-4 h-4 text-emerald-700 shrink-0" />
-              <span className="text-xs font-extrabold text-slate-900 truncate">
-                {isTa ? 'வரைபட அடுக்குகள் (14 குறியீடுகள்)' : 'Map Layers (14 Indices)'}
-              </span>
-            </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
-              {isTa ? 'தேர்வு செய்க' : 'Click to View'}
+        {/* RIGHT SIDE PANEL: CALM WHITE LAYER INSPECTOR */}
+        <aside className="md:col-span-4 bg-white border-t md:border-t-0 md:border-l border-slate-200 flex flex-col h-[430px] md:h-[526px] min-w-0">
+          <div className="px-4 py-3 border-b border-slate-200 flex items-center gap-2 shrink-0">
+            <Layers className="w-4 h-4 text-emerald-700 shrink-0" />
+            <span className="text-xs font-bold text-slate-900">
+              {isTa ? 'வரைபட அடுக்குகள் (14 குறியீடுகள்)' : 'Map Layers (14 Indices)'}
             </span>
           </div>
 
-          {/* Primary Map View Toggle */}
-          <div className="p-2.5 bg-white border-b border-slate-200 grid grid-cols-2 gap-1.5 shrink-0">
+          <div className="p-3 border-b border-slate-200 grid grid-cols-2 gap-2 shrink-0 bg-slate-50/70">
             <button
               type="button"
               onClick={() => handleSetViewMode('YIELD_ZONES')}
-              className={`px-2 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+              className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer ${
                 viewMode === 'YIELD_ZONES'
-                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50'
+                  ? 'bg-emerald-700 text-white border-emerald-700'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
               <MapIcon className="w-3.5 h-3.5 shrink-0" />
@@ -445,18 +441,17 @@ export const PlotMap: React.FC<PlotMapProps> = ({
             <button
               type="button"
               onClick={() => handleSetViewMode('OUTLINE')}
-              className={`px-2 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center border transition-all cursor-pointer ${
+              className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center border transition-colors cursor-pointer ${
                 viewMode === 'OUTLINE'
-                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  ? 'bg-emerald-700 text-white border-emerald-700'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
               }`}
             >
               <span className="truncate">{isTa ? 'எல்லை மட்டும்' : 'Outlines Only'}</span>
             </button>
           </div>
 
-          {/* Scrollable List of 14 Remote Sensing Indices */}
-          <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
+          <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {LAYER_LABELS.map(item => {
               const isSelected = viewMode === item.key;
               const summary = activeZonesSummary?.indexSummaries[item.key];
@@ -475,29 +470,29 @@ export const PlotMap: React.FC<PlotMapProps> = ({
                   key={item.key}
                   type="button"
                   onClick={() => handleSetViewMode(item.key)}
-                  className={`w-full text-left px-2.5 py-2 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                  className={`w-full text-left px-3 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
                     isSelected
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                      : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/70'
+                      ? 'bg-emerald-700 text-white border-emerald-700'
+                      : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`w-5 h-5 rounded-md font-mono text-[10px] font-extrabold flex items-center justify-center shrink-0 ${
+                      className={`w-6 h-6 rounded-lg font-mono text-[11px] font-bold flex items-center justify-center shrink-0 ${
                         isSelected
                           ? 'bg-white/20 text-white'
-                          : 'bg-slate-100 text-slate-700 border border-slate-200'
+                          : 'bg-slate-100 text-slate-700'
                       }`}
                     >
                       {item.num}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-xs font-extrabold leading-tight flex items-center gap-1.5">
+                      <div className="text-xs font-bold leading-tight flex items-center gap-1.5">
                         <span>{item.code}</span>
                         <span className={`w-2 h-2 rounded-full ${isSelected ? 'bg-white' : dotColor}`} />
                       </div>
                       <div
-                        className={`text-[10px] truncate ${
+                        className={`text-[11px] truncate mt-0.5 ${
                           isSelected ? 'text-emerald-100' : 'text-slate-500'
                         }`}
                       >
@@ -508,10 +503,8 @@ export const PlotMap: React.FC<PlotMapProps> = ({
 
                   {summary && (
                     <span
-                      className={`font-mono text-xs font-bold shrink-0 px-2 py-0.5 rounded-md ${
-                        isSelected
-                          ? 'bg-white/20 text-white'
-                          : 'bg-slate-100 text-slate-800'
+                      className={`font-mono text-xs font-semibold shrink-0 ${
+                        isSelected ? 'text-white' : 'text-slate-700'
                       }`}
                     >
                       {summary.meanValue}

@@ -282,7 +282,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             return (
               <div
                 key={feature.id}
-                className={`bg-white/70 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/80 shadow-[0_8px_32px_0_rgba(15,23,42,0.06)] space-y-5 transition-all duration-300 ${feature.borderColor} hover:shadow-xl hover:-translate-y-1 relative group overflow-hidden flex flex-col justify-between`}
+                className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 space-y-5 relative overflow-hidden flex flex-col justify-between"
               >
                 <div className="space-y-4">
                   {/* Card Top Index & Icon */}
@@ -291,17 +291,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <span className="text-emerald-700 font-black mr-1.5">{idx + 1}.</span>
                       {feature.badge}
                     </span>
-                    <div className="w-10 h-10 rounded-2xl bg-white/80 border border-slate-200/60 shadow-xs flex items-center justify-center text-emerald-700 group-hover:scale-110 transition-transform">
+                    <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-emerald-700">
                       <Icon className="w-5 h-5" />
                     </div>
                   </div>
 
                   {/* Feature Image */}
-                  <div className="w-full h-44 sm:h-48 rounded-2xl overflow-hidden relative border border-white/60 shadow-xs group-hover:shadow-md transition-shadow">
+                  <div className="w-full h-44 sm:h-48 rounded-xl overflow-hidden relative border border-slate-200">
                     <img
                       src={feature.image}
                       alt={feature.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
                     <div className="absolute bottom-3 left-3 text-white text-xs font-bold">
@@ -311,7 +311,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                   {/* Title & Short Explanation */}
                   <div className="space-y-2">
-                    <h3 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-emerald-800 transition-colors">
+                    <h3 className="text-lg sm:text-xl font-bold text-slate-900">
                       {feature.name}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -324,10 +324,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="pt-2">
                   <button
                     onClick={() => setSelectedFeatureDetail(feature.id)}
-                    className="w-full py-3 px-4 rounded-2xl text-xs font-bold bg-white/90 hover:bg-emerald-600 text-slate-800 hover:text-white border border-slate-200/80 hover:border-emerald-600 shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer group/btn"
+                    className="w-full py-3 px-4 rounded-xl text-xs font-bold bg-slate-50 hover:bg-emerald-700 text-slate-800 hover:text-white border border-slate-200 hover:border-emerald-700 transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <span>Explore Enterprise Capabilities</span>
-                    <ArrowRight className="w-4 h-4 text-emerald-700 group-hover/btn:text-white group-hover/btn:translate-x-1 transition-all" />
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -352,7 +352,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* METRIC CARD 1: BIOMASS SUPPLY CHAIN */}
-          <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/80 shadow-[0_8px_32px_0_rgba(15,23,42,0.06)] space-y-6 relative overflow-hidden group hover:border-amber-400 hover:shadow-lg transition-all flex flex-col justify-between">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 space-y-6 relative overflow-hidden flex flex-col justify-between">
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div className="flex items-center gap-3">
@@ -419,7 +419,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* METRIC CARD 2: CARBON CREDITS & MITIGATION */}
-          <div className="bg-white/70 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-white/80 shadow-[0_8px_32px_0_rgba(15,23,42,0.06)] space-y-6 relative overflow-hidden group hover:border-emerald-400 hover:shadow-lg transition-all flex flex-col justify-between">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 space-y-6 relative overflow-hidden flex flex-col justify-between">
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div className="flex items-center gap-3">

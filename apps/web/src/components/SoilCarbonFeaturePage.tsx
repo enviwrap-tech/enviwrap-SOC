@@ -182,7 +182,7 @@ export const SoilCarbonFeaturePage: React.FC<SoilCarbonFeaturePageProps> = ({
               return (
                 <div
                   key={idx}
-                  className="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all space-y-4"
+                  className="bg-white rounded-2xl p-7 border border-slate-200 space-y-4"
                 >
                   <div className="flex items-center justify-between">
                     <div className={`w-11 h-11 rounded-2xl border flex items-center justify-center ${item.accentBg}`}>

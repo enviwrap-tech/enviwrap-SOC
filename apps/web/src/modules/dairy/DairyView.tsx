@@ -71,7 +71,7 @@ export const DairyView: React.FC<DairyViewProps> = ({ digesters, permissions, on
                 disabled={!permissions.canLogBiogas}
                 className={`px-3.5 py-1.5 text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-sm transition-all ${
                   permissions.canLogBiogas
-                    ? 'bg-slate-900 hover:bg-black text-white cursor-pointer'
+                    ? 'bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer'
                     : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                 }`}
                 title={permissions.canLogBiogas ? 'Log reading' : 'Requires Dairy Operator or Admin role'}

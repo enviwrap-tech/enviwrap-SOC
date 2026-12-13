@@ -1690,7 +1690,7 @@ function AppContent() {
         </header>
 
         {/* Main Workspace Body */}
-        <main id="workspace-main" className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
+        <main id="workspace-main" className="flex-1 p-5 sm:p-8 lg:p-10 max-w-[1600px] w-full mx-auto">
         {/* TAB 1: ROLE-SPECIFIC DASHBOARD */}
         {activeTab === 'DASHBOARD' && (
           <RoleDashboard

@@ -103,47 +103,44 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
   ];
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. CALM, SIMPLE WELCOME & VOICE GUIDANCE BANNER */}
-      <div className="bg-gradient-to-r from-emerald-50 via-white to-amber-50/40 rounded-3xl p-5 sm:p-7 border border-emerald-200/90 shadow-xs space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700">
-              <span>🌾</span>
-              <span>{isTa ? 'எளிய விவசாயி வழிகாட்டி' : 'Simple Farmer Dashboard'}</span>
-              <span>&bull;</span>
-              <span>{selectedPlot.plotCode}</span>
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+    <div className="space-y-8">
+      {/* 1. CALM, SPACIOUS FARMER WELCOME & ACTIONS */}
+      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              {isTa ? 'விவசாயி வழிகாட்டி' : 'Farmer Dashboard'} &bull; {selectedPlot.plotCode}
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
               {isTa
                 ? `வணக்கம் ${farmerName} — உங்கள் வயலின் இன்றைய நிலை`
                 : `Welcome ${farmerName} — Your Field at a Glance`}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
+            <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
               {isTa
                 ? 'கீழே உள்ள வரைபடத்தில் பச்சை = அதிக மகசூல், ஆரஞ்சு = குறைந்த மகசூல், சிவப்பு = மிகவும் குறைந்த மகசூல் என எளிதாகப் பார்க்கலாம்.'
-                : 'Look at the color map below: Green = Higher Yield, Orange = Lower Yield, Red = Very Poor Yield patch where care is needed.'}
+                : 'Inspect your field on the map below: Green = Higher Yield, Orange = Lower Yield, and Red = Very Poor Yield patches.'}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => speakFarmerText(voiceAdvice, language)}
-              className="px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
             >
-              <Volume2 className="w-4 h-4" />
-              <span>{isTa ? 'ஆலோசனையை குரலில் கேட்க' : 'Listen in Voice'}</span>
+              <Volume2 className="w-4 h-4 text-amber-700" />
+              <span>{isTa ? 'குரலில் கேட்க' : 'Listen Voice'}</span>
             </button>
 
             {onDownloadPdf && (
               <button
                 type="button"
                 onClick={onDownloadPdf}
-                className="px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
               >
-                <Download className="w-4 h-4 text-emerald-400" />
-                <span>{isTa ? 'முழு வயல் அறிக்கை (PDF)' : 'Download Field Report (PDF)'}</span>
+                <Download className="w-4 h-4 text-emerald-700" />
+                <span>{isTa ? 'வயல் அறிக்கை (PDF)' : 'Field Report (PDF)'}</span>
               </button>
             )}
 
@@ -151,7 +148,7 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
               <button
                 type="button"
                 onClick={onOpenPlotter}
-                className="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>{isTa ? 'புதிய நிலம் அளக்க' : 'Mark My Land'}</span>
@@ -160,10 +157,10 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
           </div>
         </div>
 
-        {/* Field Picker Buttons */}
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-emerald-100">
-          <span className="text-xs font-bold text-slate-500 mr-1">
-            {isTa ? 'நிலத்தை தேர்வு செய்க:' : 'Choose Field:'}
+        {/* Field Picker Row */}
+        <div className="flex flex-wrap items-center gap-2.5 pt-5 border-t border-slate-200">
+          <span className="text-xs font-semibold text-slate-500 mr-1">
+            {isTa ? 'நிலத்தை தேர்வு செய்க:' : 'Select Field:'}
           </span>
           {displayPlots.map(plot => {
             const isSel = plot.id === selectedPlot.id;
@@ -172,15 +169,15 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
                 key={plot.id}
                 type="button"
                 onClick={() => onSelectPlot && onSelectPlot(plot)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 cursor-pointer border ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer border ${
                   isSel
-                    ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
+                    ? 'bg-emerald-700 text-white border-emerald-700'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white'
                 }`}
               >
                 <MapPin className="w-3.5 h-3.5" />
                 <span>{plot.plotCode}</span>
-                <span className={isSel ? 'text-emerald-200' : 'text-slate-400'}>
+                <span className={isSel ? 'text-emerald-100' : 'text-slate-400'}>
                   ({plot.currentCrop || 'Crop'} &bull; {(plot.areaHa * 2.471).toFixed(1)} {isTa ? 'ஏக்கர்' : 'Ac'})
                 </span>
               </button>
@@ -189,94 +186,100 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
         </div>
       </div>
 
-      {/* 2. 4 GIANT SIMPLE ACTION / PICTURE STATUS CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 2. 4 CLEAN UNIFORM SUMMARY CARDS WITH BREATHING ROOM */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
         {/* Card 1: Crop Yield Health */}
-        <div className="bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-xs space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-600">
-              {isTa ? '1. பயிர் வளர்ச்சி & மகசூல்' : '1. Crop Growth & Yield'}
-            </span>
-            <span className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
-              <Sprout className="w-4 h-4" />
-            </span>
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                {isTa ? '1. பயிர் வளர்ச்சி' : '1. Crop Growth'}
+              </span>
+              <Sprout className="w-4 h-4 text-emerald-700" />
+            </div>
+            <div className="text-lg font-extrabold text-slate-900">{cropHealthLabel}</div>
+            <div className="flex items-center gap-4 text-xs font-semibold text-slate-700">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-green-500" /> {veg.highYieldPct}%
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-orange-500" /> {veg.lowYieldPct}%
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-red-500" /> {veg.poorYieldPct}%
+              </span>
+            </div>
           </div>
-          <div className="text-lg font-black text-slate-900">{cropHealthLabel}</div>
-          <div className="flex items-center gap-2 text-[11px] font-bold">
-            <span className="px-2 py-0.5 rounded bg-green-100 text-green-800">🟢 {veg.highYieldPct}%</span>
-            <span className="px-2 py-0.5 rounded bg-orange-100 text-orange-800">🟠 {veg.lowYieldPct}%</span>
-            <span className="px-2 py-0.5 rounded bg-red-100 text-red-800">🔴 {veg.poorYieldPct}%</span>
-          </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">
             {isTa
               ? `மதிப்பீடு: ஏக்கருக்கு ~${(veg.estimatedYieldTha * 4).toFixed(1)} குவிண்டால்`
               : `Est. Yield: ~${veg.estimatedYieldTha} tonnes / hectare`}
           </p>
         </div>
 
-        {/* Card 2: Watering Simple Check */}
-        <div className={`bg-white rounded-2xl border-2 p-5 shadow-xs space-y-2.5 ${waterNeedOk ? 'border-sky-200' : 'border-orange-300'}`}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-600">
-              {isTa ? '2. தண்ணீர் தேவையா?' : '2. Need Water Today?'}
-            </span>
-            <span className="p-2 rounded-xl bg-sky-100 text-sky-700">
-              <Droplets className="w-4 h-4" />
-            </span>
+        {/* Card 2: Watering Check */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                {isTa ? '2. தண்ணீர் நிலை' : '2. Water Check'}
+              </span>
+              <Droplets className="w-4 h-4 text-sky-700" />
+            </div>
+            <div className="text-lg font-extrabold text-slate-900">
+              {waterNeedOk
+                ? isTa ? 'ஈரப்பதம் போதும்' : 'Enough Water Now'
+                : isTa ? 'தண்ணீர் பாய்ச்சவும்' : 'Water Field Today'}
+            </div>
+            <div className="text-xs font-semibold text-slate-700">
+              {isTa ? `மண் ஈரம்: ${soilMoistureLive}%` : `Soil Moisture: ${soilMoistureLive}%`}
+            </div>
           </div>
-          <div className="text-lg font-black text-slate-900">
-            {waterNeedOk
-              ? isTa ? 'ஈரப்பதம் போதும்' : 'Enough Water Now'
-              : isTa ? 'தண்ணீர் பாய்ச்சவும்' : 'Water Field Today'}
-          </div>
-          <div className="text-xs font-semibold text-sky-800 bg-sky-50 px-2.5 py-1 rounded-lg inline-block">
-            {isTa ? `மண் ஈரம்: ${soilMoistureLive}%` : `Soil Moisture: ${soilMoistureLive}%`}
-          </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">
             {waterNeedOk
               ? isTa ? 'இன்று பாசனம் அவசியமில்லை' : 'No watering needed today'
-              : isTa ? 'சிவப்பு/ஆரஞ்சு பகுதியில் நீர் பாய்ச்சவும்' : 'Irrigate orange & red patches'}
+              : isTa ? 'ஆரஞ்சு/சிவப்பு பகுதியில் நீர் பாய்ச்சவும்' : 'Irrigate orange & red patches'}
           </p>
         </div>
 
-        {/* Card 3: Simple Earnings */}
-        <div className="bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-xs space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-600">
-              {isTa ? '3. கார்பன் கூடுதல் வருமானம்' : '3. Extra Carbon Income'}
-            </span>
-            <span className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
-              <Award className="w-4 h-4" />
-            </span>
+        {/* Card 3: Carbon Earnings */}
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                {isTa ? '3. கார்பன் வருமானம்' : '3. Carbon Income'}
+              </span>
+              <Award className="w-4 h-4 text-emerald-700" />
+            </div>
+            <div className="text-2xl font-black text-emerald-700">
+              ₹{Math.round(carbonAccrual * 2000).toLocaleString('en-IN')}
+            </div>
+            <div className="text-xs font-semibold text-slate-700">
+              +{carbonAccrual.toFixed(1)} tCO₂e {isTa ? 'சேமிப்பு' : 'Saved'}
+            </div>
           </div>
-          <div className="text-2xl font-black text-emerald-700">
-            ₹{Math.round(carbonAccrual * 2000).toLocaleString('en-IN')}
-          </div>
-          <div className="text-xs font-semibold text-slate-600">
-            +{carbonAccrual.toFixed(1)} tCO₂e {isTa ? 'சேமிப்பு' : 'Saved'}
-          </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">
             {isTa ? 'பயிர் கழிவு எரிக்காததால் கிடைத்த வருமானம்' : 'Earned by keeping crop residue in soil'}
           </p>
         </div>
 
         {/* Card 4: Patta & Quick Access */}
-        <div className="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-xs space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-extrabold text-slate-600">
-              {isTa ? '4. பட்டா & நில பதிவு' : '4. Land Record & Patta'}
-            </span>
-            <span className="p-2 rounded-xl bg-teal-100 text-teal-700">
-              <ShieldCheck className="w-4 h-4" />
-            </span>
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
+                {isTa ? '4. பட்டா பதிவு' : '4. Land Record'}
+              </span>
+              <ShieldCheck className="w-4 h-4 text-emerald-700" />
+            </div>
+            <div className="text-lg font-extrabold text-slate-900">
+              {isTa ? 'சரிபார்க்கப்பட்டது ✓' : '100% Verified ✓'}
+            </div>
+            <div className="text-xs font-semibold text-slate-700">
+              {isTa ? `பட்டா #${selectedPlot.cadastral?.pattaNumber || '1428'}` : `Patta #${selectedPlot.cadastral?.pattaNumber || '1428'} • ${selectedPlot.cadastral?.surveyNumber || 'SF 184/1A'}`}
+            </div>
           </div>
-          <div className="text-lg font-black text-slate-900">
-            {isTa ? 'சரிபார்க்கப்பட்டது ✓' : '100% Verified ✓'}
-          </div>
-          <div className="text-xs font-semibold text-slate-600">
-            {isTa ? `பட்டா #${selectedPlot.cadastral?.pattaNumber || '1428'}` : `Patta #${selectedPlot.cadastral?.pattaNumber || '1428'} • ${selectedPlot.cadastral?.surveyNumber || 'SF 184/1A'}`}
-          </div>
-          <div className="flex items-center gap-2 pt-0.5">
+          <div className="flex items-center justify-between pt-2 border-t border-slate-100">
             {onOpenPattaChitta && (
               <button
                 type="button"
@@ -291,7 +294,7 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
               <button
                 type="button"
                 onClick={onOpenCropHealth}
-                className="text-xs font-bold text-sky-700 hover:underline cursor-pointer ml-auto"
+                className="text-xs font-bold text-slate-700 hover:underline cursor-pointer"
               >
                 {isTa ? 'முழு விவரம் →' : 'Full Health →'}
               </button>
@@ -300,32 +303,19 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
         </div>
       </div>
 
-      {/* 3. INTERACTIVE FIELD YIELD & VEGETATION MAP DIRECTLY ON HOME */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900">
-              {isTa
-                ? `🗺️ வயல் மகசூல் மற்றும் பசுமை நிற வரைபடம் — ${selectedPlot.plotCode}`
-                : `🗺️ Field Yield & Vegetation Color Map — ${selectedPlot.plotCode}`}
-            </h3>
-            <p className="text-xs text-slate-500">
-              {isTa
-                ? 'வரைபடத்தில் எந்த நிறப் பகுதியையும் தொட்டால் அந்த இடத்தின் வளர்ச்சியை அறியலாம்.'
-                : 'Click any field on the map to inspect Green (Higher Yield), Orange (Lower Yield), and Red (Very Poor Yield) zones.'}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 text-xs font-bold flex-wrap">
-            <span className="px-2.5 py-1 rounded-full bg-green-100 text-green-800 border border-green-300">
-              🟢 {isTa ? 'அதிக மகசூல்' : 'Higher Yield'}: {veg.highYieldPct}%
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 border border-orange-300">
-              🟠 {isTa ? 'குறைந்த மகசூல்' : 'Lower Yield'}: {veg.lowYieldPct}%
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-red-100 text-red-800 border border-red-300">
-              🔴 {isTa ? 'மிகக் குறைவு' : 'Very Poor'}: {veg.poorYieldPct}%
-            </span>
-          </div>
+      {/* 3. INTERACTIVE FIELD MAP & 14-INDEX SIDE PANEL DIRECTLY ON HOME */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
+        <div className="space-y-1">
+          <h3 className="text-lg font-extrabold text-slate-900">
+            {isTa
+              ? `வயல் மகசூல் மற்றும் 14 செயற்கைக்கோள் வரைபடம் — ${selectedPlot.plotCode}`
+              : `Field Yield & 14-Index Satellite Map — ${selectedPlot.plotCode}`}
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-500">
+            {isTa
+              ? 'வலது பக்கத்தில் உள்ள 14 குறியீடுகளில் ஒன்றைத் தேர்வு செய்தால் நிலத்தின் நிற வேறுபாடு உடனே மாறும்.'
+              : 'Select any of the 14 indices in the right side panel to differentiate zones across your land.'}
+          </p>
         </div>
 
         <PlotMap
@@ -337,9 +327,9 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
       </div>
 
       {/* 4. OPTIONAL EXPANDABLE TECHNICAL IOT & SATELLITE DRAWER (FOR OFFICERS) */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-slate-600 font-semibold">
+      <div className="bg-white rounded-2xl border border-slate-200 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5 text-sm text-slate-700 font-semibold">
             <Sliders className="w-4 h-4 text-slate-500" />
             <span>
               {isTa
@@ -350,7 +340,7 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
           <button
             type="button"
             onClick={() => setShowTechnicalDetails(v => !v)}
-            className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold cursor-pointer transition-colors"
           >
             {showTechnicalDetails
               ? isTa ? 'சுருக்குக' : 'Hide Technical View'
@@ -359,31 +349,31 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
         </div>
 
         {showTechnicalDetails && (
-          <div className="mt-5 space-y-5 pt-5 border-t border-slate-100">
-            <div className="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mt-6 space-y-6 pt-6 border-t border-slate-200">
+            <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="text-[11px] font-mono text-emerald-400 font-bold">
+                <div className="text-[11px] font-mono text-emerald-700 font-bold">
                   LIVE TELEMETRY &bull; {lastHeartbeat}
                 </div>
-                <div className="text-lg font-extrabold mt-0.5">
-                  Sentinel-2B Overpass Countdown: <span className="font-mono text-cyan-300">{countdownFormatted}</span>
+                <div className="text-lg font-extrabold text-slate-900 mt-0.5">
+                  Sentinel-2B Overpass Countdown: <span className="font-mono text-emerald-700">{countdownFormatted}</span>
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-slate-500 mt-1">
                   Microclimate: 31.5°C • RH 56% • Daily ET₀: 4.1 mm/day
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <button
                   onClick={() => setIsLiveStreaming(!isLiveStreaming)}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isLiveStreaming ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 text-emerald-700 ${isLiveStreaming ? 'animate-spin' : ''}`} />
                   <span>{isLiveStreaming ? 'Live' : 'Paused'}</span>
                 </button>
                 {onOpenSatelliteConsole && (
                   <button
                     onClick={onOpenSatelliteConsole}
-                    className="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
                   >
                     Inspect 10m Console
                   </button>

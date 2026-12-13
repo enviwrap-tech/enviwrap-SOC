@@ -137,10 +137,10 @@ export const ReportsAuditView: React.FC<ReportsAuditViewProps> = ({
 
           <button
             onClick={() => setIsCertificatePreviewOpen(true)}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-2 bg-slate-900 hover:bg-black text-white cursor-pointer"
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 cursor-pointer"
             title="Inspect certificate parchment & cryptographic seal"
           >
-            <Eye className="w-3.5 h-3.5 text-emerald-400" />
+            <Eye className="w-3.5 h-3.5 text-emerald-700" />
             <span>Preview Certificate</span>
           </button>
         </div>
@@ -185,9 +185,9 @@ export const ReportsAuditView: React.FC<ReportsAuditViewProps> = ({
                 </button>
                 <button
                   onClick={() => setIsCertificatePreviewOpen(true)}
-                  className="px-3 py-1.5 bg-slate-900 hover:bg-black text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                  <Eye className="w-3.5 h-3.5 text-emerald-700" />
                   <span>Preview</span>
                 </button>
               </div>
@@ -269,19 +269,19 @@ export const ReportsAuditView: React.FC<ReportsAuditViewProps> = ({
           />
           <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl border border-slate-200 z-50 overflow-hidden my-6 animate-in fade-in zoom-in-95 max-h-[92vh] flex flex-col">
             {/* Modal Actions Header */}
-            <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
+            <div className="px-6 py-4 bg-white text-slate-900 flex items-center justify-between border-b border-slate-200 shrink-0">
               <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                <ShieldCheck className="w-5 h-5 text-emerald-700" />
                 <div>
                   <div className="font-bold text-sm leading-tight">Official Verified GHG Mitigation Certificate</div>
-                  <div className="text-[10px] text-slate-400">Tamper-Proof Audit Instrument • ISO 14064-2 Compliant</div>
+                  <div className="text-[11px] text-slate-500">Tamper-Proof Audit Instrument • ISO 14064-2 Compliant</div>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleDownloadCertificatePdf}
-                  className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer shadow-sm transition-all"
+                  className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors"
                   title="Download vector PDF"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -289,14 +289,14 @@ export const ReportsAuditView: React.FC<ReportsAuditViewProps> = ({
                 </button>
                 <button
                   onClick={() => window.print()}
-                  className="hidden sm:flex px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl items-center gap-1.5 cursor-pointer transition-colors"
+                  className="hidden sm:flex px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold rounded-xl items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Printer className="w-3.5 h-3.5" />
                   <span>Print</span>
                 </button>
                 <button
                   onClick={handleDownloadCertificateJson}
-                  className="hidden md:flex px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl items-center gap-1.5 cursor-pointer transition-colors"
+                  className="hidden md:flex px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-semibold rounded-xl items-center gap-1.5 cursor-pointer transition-colors"
                   title="Download raw JSON certificate"
                 >
                   <FileText className="w-3.5 h-3.5" />
@@ -304,7 +304,7 @@ export const ReportsAuditView: React.FC<ReportsAuditViewProps> = ({
                 </button>
                 <button
                   onClick={() => setIsCertificatePreviewOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>

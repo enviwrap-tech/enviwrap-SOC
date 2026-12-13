@@ -92,9 +92,9 @@ export const CorporateDashboard: React.FC<CorporateDashboardProps> = ({
       </div>
 
       {/* Top 4 KPI Metrics Cards (referencing img1, img3, img4) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Metric 1 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Net Reduction</span>
             <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
@@ -111,7 +111,7 @@ export const CorporateDashboard: React.FC<CorporateDashboardProps> = ({
         </div>
 
         {/* Metric 2 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Participating Farmers</span>
             <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
@@ -128,7 +128,7 @@ export const CorporateDashboard: React.FC<CorporateDashboardProps> = ({
         </div>
 
         {/* Metric 3 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Enrolled Area Mapped</span>
             <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
@@ -145,7 +145,7 @@ export const CorporateDashboard: React.FC<CorporateDashboardProps> = ({
         </div>
 
         {/* Metric 4 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Biomass Diverted</span>
             <div className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-orange-600">

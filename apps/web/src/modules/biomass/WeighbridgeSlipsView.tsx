@@ -273,17 +273,17 @@ export const WeighbridgeSlipsView: React.FC = () => {
         {filteredSlips.map((slip) => (
           <div
             key={slip.id}
-            className="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col"
+            className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col"
           >
-            {/* Ticket Header Strip */}
-            <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
+            {/* Clean Light Ticket Header Strip */}
+            <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider">
+                <span className="text-[10px] font-mono text-emerald-700 font-bold uppercase tracking-wider">
                   Scale Ticket #
                 </span>
-                <div className="text-sm font-mono font-black">{slip.slipNumber}</div>
+                <div className="text-sm font-mono font-black text-slate-900">{slip.slipNumber}</div>
               </div>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="text-[11px] font-bold text-emerald-700">
                 CERTIFIED
               </span>
             </div>
@@ -505,9 +505,9 @@ export const WeighbridgeSlipsView: React.FC = () => {
               </button>
               <button
                 onClick={handlePrintSlip}
-                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-all flex items-center gap-2 shadow-md cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors flex items-center gap-2 cursor-pointer"
               >
-                <Printer className="w-4 h-4 text-emerald-400" />
+                <Printer className="w-4 h-4" />
                 <span>Print Official Weighbridge Slip</span>
               </button>
             </div>

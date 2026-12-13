@@ -179,32 +179,32 @@ export const FieldOfficerFarmerDetailView: React.FC<FieldOfficerFarmerDetailView
 
           <button
             onClick={handleExportPdf}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-black text-white shadow-xs transition-all flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 transition-colors flex items-center gap-2 cursor-pointer"
           >
-            <Download className="w-4 h-4 text-emerald-400" />
+            <Download className="w-4 h-4 text-emerald-700" />
             <span>Export Full Farmer Report (PDF)</span>
           </button>
         </div>
       </div>
 
-      {/* 2. Land Parcel Selector (Multi-Land Support) */}
-      <div className="bg-slate-900 text-white p-5 rounded-2xl border border-slate-800 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      {/* 2. Land Parcel Selector (Clean Light Surface) */}
+      <div className="bg-white text-slate-900 p-6 rounded-2xl border border-slate-200 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div>
-            <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+            <span className="text-xs uppercase font-bold text-slate-500 tracking-wider block">
               Registered Land Holdings ({farmerPlots.length} Parcels Mapped)
             </span>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-slate-500 mt-0.5">
               Select any parcel below to update the interactive satellite map, cadastral boundary, soil analysis, and SOC lab tests.
             </p>
           </div>
-          <span className="text-xs font-bold text-emerald-400 bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">
+          <span className="text-xs font-bold text-emerald-700">
             Total Holdings: {totalAcres.toFixed(2)} Acres
           </span>
         </div>
 
         {/* Parcel Selector Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {farmerPlots.map(plot => {
             const isSelected = plot.id === selectedPlot?.id;
             const acres = (plot.areaHa * 2.471).toFixed(2);
@@ -212,21 +212,21 @@ export const FieldOfficerFarmerDetailView: React.FC<FieldOfficerFarmerDetailView
               <button
                 key={plot.id}
                 onClick={() => setSelectedPlotId(plot.id)}
-                className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
+                className={`text-left p-4 rounded-xl border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-slate-800 border-emerald-500 ring-2 ring-emerald-500/20 text-white'
-                    : 'bg-slate-900/60 border-slate-800 hover:border-slate-700 text-slate-300'
+                    ? 'bg-emerald-700 border-emerald-700 text-white'
+                    : 'bg-slate-50 border-slate-200 hover:bg-white text-slate-800'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-emerald-400">
+                  <span className={`font-mono text-xs font-bold ${isSelected ? 'text-white' : 'text-emerald-700'}`}>
                     {plot.plotCode}
                   </span>
-                  <span className="text-xs font-bold text-slate-300">
+                  <span className={`text-xs font-bold ${isSelected ? 'text-emerald-100' : 'text-slate-500'}`}>
                     {acres} Acres
                   </span>
                 </div>
-                <div className="text-xs font-semibold text-white mt-1">
+                <div className={`text-xs font-semibold mt-1 ${isSelected ? 'text-white' : 'text-slate-900'}`}>
                   {plot.currentCrop || 'Cotton (MCU-5)'}
                 </div>
                 <div className="text-[10px] text-slate-400 mt-0.5 truncate">

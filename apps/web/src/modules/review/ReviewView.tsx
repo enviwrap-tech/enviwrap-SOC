@@ -84,7 +84,7 @@ export const ReviewView: React.FC<ReviewViewProps> = ({
                       setSelectedAct(act);
                       setComments('Field evidence and practice quantity verified.');
                     }}
-                    className="px-3.5 py-1.5 bg-slate-900 hover:bg-black text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
+                    className="px-3.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl transition-colors cursor-pointer"
                   >
                     Open Review Desk
                   </button>
