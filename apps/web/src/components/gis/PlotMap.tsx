@@ -12,6 +12,8 @@ import {
   REMOTE_SENSING_INDEX_TA,
   REMOTE_SENSING_STATUS_TA
 } from '../../services/farmerI18n.js';
+import { MapSearchResult } from '../../services/mapLocationSearch.js';
+import { MapLocationSearchBar } from './MapLocationSearchBar.js';
 
 export type PlotMapLayer = 'YIELD_ZONES' | 'OUTLINE' | RemoteSensingMapLayerKey;
 
@@ -57,7 +59,9 @@ export const PlotMap: React.FC<PlotMapProps> = ({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const searchLayerRef = useRef<L.LayerGroup | null>(null);
   const baseLayersRef = useRef<Record<string, L.TileLayer>>({});
+  const [hasSearchPin, setHasSearchPin] = useState(false);
 
   const [viewMode, setViewMode] = useState<PlotMapLayer>(defaultLayer);
   const [basemap, setBasemap] = useState<'SATELLITE' | 'STREET' | 'TERRAIN'>('SATELLITE');
@@ -115,8 +119,10 @@ export const PlotMap: React.FC<PlotMapProps> = ({
 
       satelliteLayer.addTo(map);
       const group = L.layerGroup().addTo(map);
+      const searchGroup = L.layerGroup().addTo(map);
       mapInstanceRef.current = map;
       layerGroupRef.current = group;
+      searchLayerRef.current = searchGroup;
 
       setTimeout(() => map.invalidateSize(), 150);
     }
@@ -132,9 +138,36 @@ export const PlotMap: React.FC<PlotMapProps> = ({
         mapInstanceRef.current.remove();
         mapInstanceRef.current = null;
         layerGroupRef.current = null;
+        searchLayerRef.current = null;
       }
     };
   }, []);
+
+  const handleSelectSearchLocation = (loc: MapSearchResult) => {
+    const map = mapInstanceRef.current;
+    const sLayer = searchLayerRef.current;
+    if (!map || !sLayer) return;
+
+    sLayer.clearLayers();
+    const targetPin = L.circleMarker([loc.lat, loc.lng], {
+      radius: 7,
+      color: '#ffffff',
+      weight: 2.5,
+      fillColor: '#0284c7',
+      fillOpacity: 0.95
+    }).addTo(sLayer);
+    targetPin
+      .bindTooltip(`<b>${loc.label}</b><br/>${loc.sublabel}`, { permanent: true, direction: 'top', offset: [0, -8] })
+      .openTooltip();
+
+    setHasSearchPin(true);
+    map.flyTo([loc.lat, loc.lng], Math.max(16, loc.zoom || 17), { duration: 0.9 });
+  };
+
+  const handleClearSearchPin = () => {
+    searchLayerRef.current?.clearLayers();
+    setHasSearchPin(false);
+  };
 
   // Sync Basemap changes
   useEffect(() => {
@@ -332,7 +365,7 @@ export const PlotMap: React.FC<PlotMapProps> = ({
   return (
     <div className="w-full rounded-2xl overflow-hidden border border-slate-200 bg-white">
       {/* 1. CLEAN LIGHT TOP BAR (No dark/black labels, no colored pill clutter) */}
-      <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className="font-bold text-slate-900">
             {activePlot ? activePlot.plotCode : 'Sentinel-2 Field View'}
@@ -349,6 +382,15 @@ export const PlotMap: React.FC<PlotMapProps> = ({
             </>
           )}
         </div>
+
+        <MapLocationSearchBar
+          existingPlots={plots}
+          onSelectLocation={handleSelectSearchLocation}
+          onClearPin={handleClearSearchPin}
+          hasActivePin={hasSearchPin}
+          isTa={isTa}
+          compact
+        />
 
         {/* Clean Basemap Switcher */}
         <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold">

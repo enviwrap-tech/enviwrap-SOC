@@ -27,6 +27,8 @@ import {
   doPolygonsOverlap
 } from '@enviwrap/shared-types';
 import { useAppLanguage } from '../../services/farmerI18n.js';
+import { MapSearchResult } from '../../services/mapLocationSearch.js';
+import { MapLocationSearchBar } from './MapLocationSearchBar.js';
 
 interface ManualPlotDrawerProps {
   onSavePlot: (newPlot: {
@@ -71,7 +73,9 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const drawingLayerRef = useRef<L.LayerGroup | null>(null);
+  const searchLayerRef = useRef<L.LayerGroup | null>(null);
   const baseLayersRef = useRef<Record<string, L.TileLayer>>({});
+  const [hasSearchPin, setHasSearchPin] = useState<boolean>(false);
 
   // Live rubber-band shape refs for smooth 60fps corner/edge dragging
   const livePolyRef = useRef<L.Polygon | null>(null);
@@ -193,7 +197,9 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
     satelliteLayer.addTo(map);
 
     const drawingLayer = L.layerGroup().addTo(map);
+    const searchLayer = L.layerGroup().addTo(map);
     drawingLayerRef.current = drawingLayer;
+    searchLayerRef.current = searchLayer;
     mapInstanceRef.current = map;
 
     map.on('zoomend', () => {
@@ -219,8 +225,36 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
       map.remove();
       mapInstanceRef.current = null;
       drawingLayerRef.current = null;
+      searchLayerRef.current = null;
     };
   }, []);
+
+  const handleSelectSearchLocation = (loc: MapSearchResult) => {
+    const map = mapInstanceRef.current;
+    const sLayer = searchLayerRef.current;
+    if (!map || !sLayer) return;
+
+    sLayer.clearLayers();
+    const targetPin = L.circleMarker([loc.lat, loc.lng], {
+      radius: 8,
+      color: '#ffffff',
+      weight: 3,
+      fillColor: '#0284c7',
+      fillOpacity: 0.95
+    }).addTo(sLayer);
+
+    targetPin
+      .bindTooltip(`<b>${loc.label}</b><br/>${loc.sublabel}`, { permanent: true, direction: 'top', offset: [0, -10] })
+      .openTooltip();
+
+    setHasSearchPin(true);
+    map.flyTo([loc.lat, loc.lng], Math.max(16.5, loc.zoom || 17), { duration: 1.0 });
+  };
+
+  const handleClearSearchPin = () => {
+    searchLayerRef.current?.clearLayers();
+    setHasSearchPin(false);
+  };
 
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -713,6 +747,15 @@ export const ManualPlotDrawer: React.FC<ManualPlotDrawerProps> = ({
       {/* Main Layout: Expanded High-Visibility Map (8/12) + Form & Fine-Tune Controls (4/12) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 flex flex-col space-y-3">
+          {/* Location Search Bar — Auto-Zooms Directly to Searched Area */}
+          <MapLocationSearchBar
+            existingPlots={existingPlots}
+            onSelectLocation={handleSelectSearchLocation}
+            onClearPin={handleClearSearchPin}
+            hasActivePin={hasSearchPin}
+            isTa={isTa}
+          />
+
           {/* Clean Light Toolbar Above Map (Zero Floating Dark Clutter) */}
           <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
             {/* Mode Switcher */}
