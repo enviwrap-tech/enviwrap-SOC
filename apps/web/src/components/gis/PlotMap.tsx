@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
-import { Layers, PanelRightClose, PanelRightOpen, Map as MapIcon } from 'lucide-react';
+import { Layers, Map as MapIcon } from 'lucide-react';
 import {
   Plot,
   computePlotVegetationZones,
@@ -20,21 +20,22 @@ const LAYER_LABELS: {
   num: number;
   code: string;
   shortEn: string;
+  shortTa: string;
 }[] = [
-  { key: 'ndvi', num: 1, code: 'NDVI', shortEn: 'Vegetation Density' },
-  { key: 'evi', num: 2, code: 'EVI', shortEn: 'Enhanced Biomass' },
-  { key: 'savi', num: 3, code: 'SAVI', shortEn: 'Soil Adjusted Crop' },
-  { key: 'msavi', num: 4, code: 'MSAVI', shortEn: 'Early Stage Cover' },
-  { key: 'gndvi', num: 5, code: 'GNDVI', shortEn: 'Green Chlorophyll' },
-  { key: 'ndre', num: 6, code: 'NDRE', shortEn: 'Red-Edge Nitrogen' },
-  { key: 'ciGreen', num: 7, code: 'CIgreen', shortEn: 'Leaf Chlorophyll' },
-  { key: 'ciRedEdge', num: 8, code: 'CIred-edge', shortEn: 'Nutrient Vigour' },
-  { key: 'mtci', num: 9, code: 'MTCI', shortEn: 'Canopy Chlorophyll' },
-  { key: 'mcari', num: 10, code: 'MCARI', shortEn: 'Chlorophyll Absorption' },
-  { key: 'ndmi', num: 11, code: 'NDMI', shortEn: 'Plant Moisture' },
-  { key: 'msi', num: 12, code: 'MSI', shortEn: 'Moisture Stress' },
-  { key: 'cwsi', num: 13, code: 'CWSI', shortEn: 'Crop Water Stress' },
-  { key: 'vhi', num: 14, code: 'VHI', shortEn: 'Overall Health & Drought' }
+  { key: 'ndvi', num: 1, code: 'NDVI', shortEn: 'Crop Growth', shortTa: 'பயிர் வளர்ச்சி' },
+  { key: 'evi', num: 2, code: 'EVI', shortEn: 'Dense Biomass', shortTa: 'பயிர் அடர்த்தி' },
+  { key: 'savi', num: 3, code: 'SAVI', shortEn: 'Soil Adjusted', shortTa: 'மண் சரிசெய்யப்பட்டது' },
+  { key: 'msavi', num: 4, code: 'MSAVI', shortEn: 'Early Cover', shortTa: 'ஆரம்ப வளர்ச்சி' },
+  { key: 'gndvi', num: 5, code: 'GNDVI', shortEn: 'Green Leaf Vigor', shortTa: 'பசுமை வலிமை' },
+  { key: 'ndre', num: 6, code: 'NDRE', shortEn: 'Nitrogen Level', shortTa: 'தழைச்சத்து (நைட்ரஜன்)' },
+  { key: 'ciGreen', num: 7, code: 'CIgreen', shortEn: 'Chlorophyll (Green)', shortTa: 'பச்சைய அளவு' },
+  { key: 'ciRedEdge', num: 8, code: 'CIred-edge', shortEn: 'Nutrient Status', shortTa: 'ஊட்டச்சத்து நிலை' },
+  { key: 'mtci', num: 9, code: 'MTCI', shortEn: 'Canopy Chlorophyll', shortTa: 'இலை சத்து அளவு' },
+  { key: 'mcari', num: 10, code: 'MCARI', shortEn: 'Pigment Absorption', shortTa: 'இலை ஆரோக்கியம்' },
+  { key: 'ndmi', num: 11, code: 'NDMI', shortEn: 'Plant Moisture', shortTa: 'செடி ஈரப்பதம்' },
+  { key: 'msi', num: 12, code: 'MSI', shortEn: 'Water Stress', shortTa: 'நீர் பற்றாக்குறை' },
+  { key: 'cwsi', num: 13, code: 'CWSI', shortEn: 'Heat & Drought Stress', shortTa: 'வெப்ப வறட்சி' },
+  { key: 'vhi', num: 14, code: 'VHI', shortEn: 'Overall Health', shortTa: 'மொத்த ஆரோக்கியம்' }
 ];
 
 interface PlotMapProps {
@@ -60,7 +61,6 @@ export const PlotMap: React.FC<PlotMapProps> = ({
 
   const [viewMode, setViewMode] = useState<PlotMapLayer>(defaultLayer);
   const [basemap, setBasemap] = useState<'SATELLITE' | 'STREET' | 'TERRAIN'>('SATELLITE');
-  const [isSidePanelOpen, setIsSidePanelOpen] = useState<boolean>(true);
 
   const handleSetViewMode = (nextMode: PlotMapLayer) => {
     setViewMode(nextMode);
@@ -80,7 +80,7 @@ export const PlotMap: React.FC<PlotMapProps> = ({
     [activePlot]
   );
 
-  // Initialize Leaflet Map once cleanly with ResizeObserver & unmount cleanup
+  // Initialize Leaflet Map cleanly once with ResizeObserver
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
@@ -133,14 +133,6 @@ export const PlotMap: React.FC<PlotMapProps> = ({
       }
     };
   }, []);
-
-  // Re-measure map viewport whenever side panel toggles
-  useEffect(() => {
-    const t = setTimeout(() => {
-      mapInstanceRef.current?.invalidateSize();
-    }, 180);
-    return () => clearTimeout(t);
-  }, [isSidePanelOpen]);
 
   // Sync Basemap changes
   useEffect(() => {
@@ -222,7 +214,6 @@ export const PlotMap: React.FC<PlotMapProps> = ({
 
       const showSpatialCells = isSelected && viewMode !== 'OUTLINE';
 
-      // Base perimeter polygon
       const basePolygon = L.polygon(latLngs, {
         color: isSelected ? '#ffffff' : overallColor,
         weight: isSelected ? 3 : 2,
@@ -260,7 +251,6 @@ export const PlotMap: React.FC<PlotMapProps> = ({
 
       layerGroup.addLayer(basePolygon);
 
-      // Render clipped intra-field Green / Orange / Red micro-cells for Yield OR selected spectral index
       if (showSpatialCells) {
         vegSummary.zones.forEach(zone => {
           const idxReading = selectedIndexKey ? zone.indices[selectedIndexKey] : null;
@@ -318,9 +308,9 @@ export const PlotMap: React.FC<PlotMapProps> = ({
     });
 
     if (focusBounds) {
-      map.flyToBounds(focusBounds, { padding: [50, 50], duration: 0.7, maxZoom: 17 });
+      map.flyToBounds(focusBounds, { padding: [45, 45], duration: 0.7, maxZoom: 17 });
     } else if (allLatLngs.length > 0) {
-      map.fitBounds(L.latLngBounds(allLatLngs), { padding: [40, 40], maxZoom: 16 });
+      map.fitBounds(L.latLngBounds(allLatLngs), { padding: [35, 35], maxZoom: 16 });
     }
   }, [plots, activePlot, viewMode, isTa, onSelectPlot]);
 
@@ -338,166 +328,139 @@ export const PlotMap: React.FC<PlotMapProps> = ({
     : activeZonesSummary?.poorYieldPct;
 
   return (
-    <div className="flex flex-col lg:flex-row w-full rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm bg-white">
-      {/* MAIN SATELLITE MAP CANVAS (No horizontal scrollbars covering imagery) */}
-      <div className="relative flex-1 min-h-[460px] h-[520px] bg-slate-900">
-        <div ref={mapContainerRef} className="w-full h-full z-0" />
-
-        {/* Clean Top Overlay: Parcel HUD + Basemap + Panel Toggle */}
-        <div className="absolute top-3 left-3 right-3 z-[500] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          <div className="pointer-events-auto bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-700/70 shadow-lg text-white text-xs flex items-center gap-2.5">
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+    <div className="w-full rounded-2xl overflow-hidden border border-slate-200/90 shadow-sm bg-white">
+      {/* 1. CLEAN DEDICATED TOP TOOLBAR (Zero floating overlays blocking map or side list) */}
+      <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-900 text-white font-bold">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>
+              {activePlot ? `${activePlot.plotCode} (${activePlot.areaHa.toFixed(2)} Ha)` : 'Sentinel-2 Live'}
             </span>
-            <span className="font-semibold text-slate-100">
-              {activePlot ? `${activePlot.plotCode} (${activePlot.areaHa.toFixed(2)} Ha)` : 'Sentinel-2 Active'}
+          </span>
+
+          {activeZonesSummary && (
+            <span className="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 font-mono font-bold">
+              {activeIdxSummary
+                ? `${activeIdxSummary.code}: ${activeIdxSummary.meanValue}`
+                : `NDVI: ${activeZonesSummary.meanNdvi} • ${activeZonesSummary.estimatedYieldTha} t/ha`}
             </span>
-            {activeZonesSummary && (
-              <span className="hidden sm:inline border-l border-slate-700 pl-2.5 text-emerald-400 font-mono font-medium">
-                {activeIdxSummary
-                  ? `${activeIdxSummary.code}: ${activeIdxSummary.meanValue}`
-                  : `NDVI ${activeZonesSummary.meanNdvi} • ${activeZonesSummary.estimatedYieldTha} t/ha`}
-              </span>
-            )}
-          </div>
-
-          <div className="pointer-events-auto flex items-center gap-2">
-            <div className="flex items-center bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-slate-700/70 shadow-lg text-[11px]">
-              {(['SATELLITE', 'STREET', 'TERRAIN'] as const).map(bm => (
-                <button
-                  key={bm}
-                  type="button"
-                  onClick={() => setBasemap(bm)}
-                  className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
-                    basemap === bm ? 'bg-cyan-600 text-white' : 'text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {bm === 'SATELLITE'
-                    ? isTa ? 'செயற்கைக்கோள்' : 'Sat'
-                    : bm === 'STREET'
-                    ? isTa ? 'சாலை' : 'Street'
-                    : isTa ? 'நிலப்பரப்பு' : 'Terrain'}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsSidePanelOpen(prev => !prev)}
-              className="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-slate-900 border border-slate-200 shadow-lg text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-all"
-              title={isSidePanelOpen ? 'Hide Layer Panel' : 'Open Layer Panel'}
-            >
-              {isSidePanelOpen ? (
-                <PanelRightClose className="w-3.5 h-3.5 text-emerald-700" />
-              ) : (
-                <PanelRightOpen className="w-3.5 h-3.5 text-emerald-700" />
-              )}
-              <span>{isTa ? 'அடுக்குகள்' : 'Layers (14)'}</span>
-            </button>
-          </div>
+          )}
         </div>
 
-        {/* Bottom Legend */}
-        <div className="absolute bottom-3 left-3 right-3 sm:right-auto z-[500] bg-slate-900/92 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-slate-700/70 shadow-lg text-white text-xs flex flex-wrap items-center gap-3.5">
-          <div className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">
-            {activeIdxSummary
-              ? `${activeIdxSummary.code}${isTa ? ' நில வேறுபாடு' : ' Land Zone'}`
-              : viewMode === 'OUTLINE'
-              ? isTa ? 'நில எல்லை' : 'Parcel Boundary'
-              : isTa ? 'மகசூல் / பசுமை' : 'Yield / Vegetation'}
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-green-500 border border-white/50" />
-            <span className="font-semibold text-green-300">
-              {activeIdxSummary
-                ? isTa ? 'சிறந்தது' : 'Optimal'
-                : isTa ? 'அதிக மகசூல்' : 'Higher Yield'}
-              {legendHighPct !== undefined ? ` (${legendHighPct}%)` : ''}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-orange-500 border border-white/50" />
-            <span className="font-semibold text-orange-300">
-              {activeIdxSummary
-                ? isTa ? 'மிதமானது' : 'Moderate'
-                : isTa ? 'குறைந்த மகசூல்' : 'Lower Yield'}
-              {legendLowPct !== undefined ? ` (${legendLowPct}%)` : ''}
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-red-500 border border-white/50" />
-            <span className="font-semibold text-red-300">
-              {activeIdxSummary
-                ? isTa ? 'கவனம் தேவை' : 'Stressed'
-                : isTa ? 'மிகக் குறைந்த மகசூல்' : 'Very Poor Yield'}
-              {legendPoorPct !== undefined ? ` (${legendPoorPct}%)` : ''}
-            </span>
-          </div>
+        {/* Basemap Switcher */}
+        <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
+          {(['SATELLITE', 'STREET', 'TERRAIN'] as const).map(bm => (
+            <button
+              key={bm}
+              type="button"
+              onClick={() => setBasemap(bm)}
+              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+                basemap === bm
+                  ? 'bg-emerald-600 text-white shadow-2xs'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {bm === 'SATELLITE'
+                ? isTa ? 'செயற்கைக்கோள்' : 'Satellite'
+                : bm === 'STREET'
+                ? isTa ? 'சாலை' : 'Street'
+                : isTa ? 'நிலப்பரப்பு' : 'Terrain'}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* CLEAN PROFESSIONAL SIDE PANEL: BASE MODES + ALL 14 SATELLITE INDICES */}
-      {isSidePanelOpen && (
-        <aside className="w-full lg:w-76 bg-slate-50 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col lg:h-[520px] shrink-0">
-          {/* Panel Header */}
-          <div className="px-4 py-3 bg-white border-b border-slate-200 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">
-                <Layers className="w-3.5 h-3.5" />
+      {/* 2. CLEAN SIDE-BY-SIDE GRID (Map always 67% Left, 14-Index Side Panel always 33% Right on Tablet/Desktop) */}
+      <div className="grid grid-cols-1 md:grid-cols-12">
+        {/* LEFT: PURE INTERACTIVE MAP + CLEAN LEGEND FOOTER BELOW */}
+        <div className="md:col-span-8 flex flex-col min-w-0 bg-slate-900">
+          <div ref={mapContainerRef} className="w-full h-[420px] md:h-[470px] z-0" />
+
+          {/* Clean Color Legend Bar right underneath the map (never overlaps the map or side panel) */}
+          <div className="px-4 py-2.5 bg-slate-900 border-t border-slate-800 text-white text-xs flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider">
+              {activeIdxSummary
+                ? `${activeIdxSummary.code}${isTa ? ' நிலை:' : ' Zones:'}`
+                : viewMode === 'OUTLINE'
+                ? isTa ? 'நில எல்லை:' : 'Parcel Outline:'
+                : isTa ? 'மகசூல் வேறுபாடு:' : 'Yield Zones:'}
+            </span>
+
+            <div className="flex flex-wrap items-center gap-4 font-semibold">
+              <span className="inline-flex items-center gap-1.5 text-green-300">
+                <span className="w-2.5 h-2.5 rounded-full bg-green-500" />
+                {activeIdxSummary
+                  ? isTa ? 'சிறந்தது' : 'Optimal'
+                  : isTa ? 'அதிக மகசூல்' : 'Higher Yield'}
+                {legendHighPct !== undefined ? ` (${legendHighPct}%)` : ''}
               </span>
-              <div>
-                <h4 className="text-xs font-extrabold text-slate-900">
-                  {isTa ? 'நில வரைபட அடுக்குகள்' : 'Map Layer Inspector'}
-                </h4>
-                <p className="text-[10px] text-slate-500 font-medium">
-                  {isTa ? 'மகசூல் & 14 செயற்கைக்கோள் குறியீடுகள்' : 'Yield Zones & 14 Spectral Indices'}
-                </p>
-              </div>
+              <span className="inline-flex items-center gap-1.5 text-orange-300">
+                <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+                {activeIdxSummary
+                  ? isTa ? 'மிதமானது' : 'Moderate'
+                  : isTa ? 'குறைந்த மகசூல்' : 'Lower Yield'}
+                {legendLowPct !== undefined ? ` (${legendLowPct}%)` : ''}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-red-300">
+                <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
+                {activeIdxSummary
+                  ? isTa ? 'கவனம் தேவை' : 'Stressed'
+                  : isTa ? 'மிகக் குறைவு' : 'Very Poor'}
+                {legendPoorPct !== undefined ? ` (${legendPoorPct}%)` : ''}
+              </span>
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-              14+2
+          </div>
+        </div>
+
+        {/* RIGHT SIDE PANEL: ALWAYS VISIBLE SIDE-BY-SIDE WITH CLEAN 14-INDEX LIST */}
+        <aside className="md:col-span-4 bg-slate-50 border-t md:border-t-0 md:border-l border-slate-200 flex flex-col h-[420px] md:h-[514px] min-w-0">
+          {/* Panel Header */}
+          <div className="px-3.5 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <Layers className="w-4 h-4 text-emerald-700 shrink-0" />
+              <span className="text-xs font-extrabold text-slate-900 truncate">
+                {isTa ? 'வரைபட அடுக்குகள் (14 குறியீடுகள்)' : 'Map Layers (14 Indices)'}
+              </span>
+            </div>
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+              {isTa ? 'தேர்வு செய்க' : 'Click to View'}
             </span>
           </div>
 
-          {/* Primary Land Mode Switch */}
-          <div className="p-3 bg-white border-b border-slate-200 grid grid-cols-2 gap-1.5">
+          {/* Primary Map View Toggle */}
+          <div className="p-2.5 bg-white border-b border-slate-200 grid grid-cols-2 gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => handleSetViewMode('YIELD_ZONES')}
-              className={`px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+              className={`px-2 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
                 viewMode === 'YIELD_ZONES'
                   ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50'
               }`}
             >
-              <MapIcon className="w-3.5 h-3.5" />
-              <span>{isTa ? 'மகசூல் வேறுபாடு' : 'Yield Zones'}</span>
+              <MapIcon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{isTa ? 'மகசூல் நிறம்' : 'Yield Zones'}</span>
             </button>
             <button
               type="button"
               onClick={() => handleSetViewMode('OUTLINE')}
-              className={`px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+              className={`px-2 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center border transition-all cursor-pointer ${
                 viewMode === 'OUTLINE'
                   ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
-              <span>{isTa ? 'நில எல்லை மட்டும்' : 'Plot Outlines'}</span>
+              <span className="truncate">{isTa ? 'எல்லை மட்டும்' : 'Outlines Only'}</span>
             </button>
           </div>
 
-          {/* Vertical Clean List of All 14 Remote Sensing Layers */}
-          <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5">
-            <div className="px-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              {isTa ? '14 செயற்கைக்கோள் குறியீடுகள் (தேர்வு செய்ய)' : 'Spectral Indices (Select to Differentiate Land)'}
-            </div>
-
+          {/* Scrollable List of 14 Remote Sensing Indices */}
+          <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
             {LAYER_LABELS.map(item => {
               const isSelected = viewMode === item.key;
               const summary = activeZonesSummary?.indexSummaries[item.key];
-              const taMeta = REMOTE_SENSING_INDEX_TA[item.code];
-              const subtitle = isTa && taMeta ? taMeta.nameTa : item.shortEn;
+              const subtitle = isTa ? item.shortTa : item.shortEn;
 
               const dotColor = !summary
                 ? 'bg-slate-300'
@@ -515,7 +478,7 @@ export const PlotMap: React.FC<PlotMapProps> = ({
                   className={`w-full text-left px-2.5 py-2 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${
                     isSelected
                       ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200/80 hover:border-emerald-300 hover:bg-emerald-50/60'
+                      : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/70'
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0">
@@ -534,7 +497,7 @@ export const PlotMap: React.FC<PlotMapProps> = ({
                         <span className={`w-2 h-2 rounded-full ${isSelected ? 'bg-white' : dotColor}`} />
                       </div>
                       <div
-                        className={`text-[10px] truncate mt-0.5 ${
+                        className={`text-[10px] truncate ${
                           isSelected ? 'text-emerald-100' : 'text-slate-500'
                         }`}
                       >
@@ -545,7 +508,7 @@ export const PlotMap: React.FC<PlotMapProps> = ({
 
                   {summary && (
                     <span
-                      className={`font-mono text-xs font-bold shrink-0 px-1.5 py-0.5 rounded-md ${
+                      className={`font-mono text-xs font-bold shrink-0 px-2 py-0.5 rounded-md ${
                         isSelected
                           ? 'bg-white/20 text-white'
                           : 'bg-slate-100 text-slate-800'
@@ -559,7 +522,7 @@ export const PlotMap: React.FC<PlotMapProps> = ({
             })}
           </div>
         </aside>
-      )}
+      </div>
     </div>
   );
 };
