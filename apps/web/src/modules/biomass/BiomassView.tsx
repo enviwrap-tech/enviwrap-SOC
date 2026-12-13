@@ -133,47 +133,46 @@ export const BiomassView: React.FC<BiomassViewProps> = ({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase font-semibold text-[11px]">
+            <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase font-semibold tracking-wider text-[11px]">
               <tr>
-                <th className="px-5 py-3.5">Batch Number</th>
-                <th className="px-5 py-3.5">Feedstock Residue</th>
-                <th className="px-5 py-3.5">Supplier FPO</th>
-                <th className="px-5 py-3.5">Gross / Tare</th>
-                <th className="px-5 py-3.5">Net Weight</th>
-                <th className="px-5 py-3.5">Moisture &amp; Ash</th>
-                <th className="px-5 py-3.5">Avoided Burning</th>
-                <th className="px-5 py-3.5">Delivery Status</th>
+                <th className="px-6 py-3 whitespace-nowrap">Batch &amp; Feedstock</th>
+                <th className="px-6 py-3 whitespace-nowrap">Supplier FPO</th>
+                <th className="px-6 py-3 whitespace-nowrap">Net Weight (Gross/Tare)</th>
+                <th className="px-6 py-3 whitespace-nowrap">Moisture &amp; Ash</th>
+                <th className="px-6 py-3 whitespace-nowrap">Avoided Burning</th>
+                <th className="px-6 py-3 text-right whitespace-nowrap">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {filteredBatches.map(batch => (
                 <tr key={batch.id} className="hover:bg-slate-50/80 transition-colors">
-                  <td className="px-5 py-4 font-bold text-slate-900 font-mono text-[11px]">{batch.batchNumber}</td>
-                  <td className="px-5 py-4 font-semibold text-slate-800">{batch.feedstockType.replace('_', ' ')}</td>
-                  <td className="px-5 py-4">{batch.supplierName}</td>
-                  <td className="px-5 py-4 text-slate-500 tabular-nums">
-                    {(batch.grossWeightKg / 1000).toFixed(1)}t / {(batch.tareWeightKg / 1000).toFixed(1)}t
+                  <td className="px-6 py-3.5 whitespace-nowrap">
+                    <div className="font-semibold text-slate-900">{batch.feedstockType.replace('_', ' ')}</div>
+                    <div className="text-[11px] font-mono text-slate-500 mt-0.5">{batch.batchNumber}</div>
                   </td>
-                  <td className="px-5 py-4 font-bold text-slate-900 tabular-nums">
-                    {(batch.netWeightKg / 1000).toFixed(2)} Tonnes
+                  <td className="px-6 py-3.5 whitespace-nowrap text-slate-600">{batch.supplierName}</td>
+                  <td className="px-6 py-3.5 whitespace-nowrap tabular-nums">
+                    <span className="font-bold text-slate-900">{(batch.netWeightKg / 1000).toFixed(2)} t</span>
+                    <span className="text-slate-400 ml-1.5">
+                      ({(batch.grossWeightKg / 1000).toFixed(1)}t / {(batch.tareWeightKg / 1000).toFixed(1)}t)
+                    </span>
                   </td>
-                  <td className="px-5 py-4">
-                    <span className="text-emerald-800 font-bold tabular-nums">{batch.moisturePct}% H₂O</span> &bull;{' '}
-                    <span className="text-slate-500 tabular-nums">{batch.ashPct}% Ash</span>
+                  <td className="px-6 py-3.5 whitespace-nowrap tabular-nums">
+                    <span className="text-emerald-800 font-semibold">{batch.moisturePct}% H₂O</span>
+                    <span className="text-slate-300 mx-1">&bull;</span>
+                    <span className="text-slate-500">{batch.ashPct}% Ash</span>
                   </td>
-                  <td className="px-5 py-4 font-bold text-emerald-700 tabular-nums">
+                  <td className="px-6 py-3.5 whitespace-nowrap font-bold text-emerald-700 tabular-nums">
                     +{batch.avoidedBurningTco2e} tCO₂e
                   </td>
-                  <td className="px-5 py-4">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" /> {batch.status}
-                    </span>
+                  <td className="px-6 py-3.5 text-right whitespace-nowrap font-semibold text-emerald-700">
+                    {batch.status}
                   </td>
                 </tr>
               ))}
               {filteredBatches.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-5 py-8 text-center text-slate-400">
+                  <td colSpan={6} className="px-6 py-8 text-center text-slate-400">
                     No batches match your search filter.
                   </td>
                 </tr>

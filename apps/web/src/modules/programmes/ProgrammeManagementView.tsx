@@ -157,34 +157,34 @@ export const ProgrammeManagementView: React.FC<ProgrammeManagementViewProps> = (
 
       {/* Participating Organisations Table */}
       <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-        <div className="px-5 py-4 border-b border-slate-200 font-bold text-slate-900 text-sm flex items-center justify-between">
-          <span>Participating Organisations & Partner FPOs</span>
-          <span className="text-xs text-slate-500">Multi-Tenant Scoping Active</span>
+        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+          <span className="font-bold text-slate-900 text-sm">Participating Organisations & Partner FPOs</span>
+          <span className="text-xs text-slate-500 whitespace-nowrap">Multi-Tenant Scoping Active</span>
         </div>
-        <table className="w-full text-left text-xs">
-          <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
-            <tr>
-              <th className="px-5 py-3">Organisation Name</th>
-              <th className="px-5 py-3">Type</th>
-              <th className="px-5 py-3">Address / Operational Region</th>
-              <th className="px-5 py-3">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 text-slate-700">
-            {organisations.map(o => (
-              <tr key={o.id} className="hover:bg-slate-50">
-                <td className="px-5 py-3.5 font-bold text-slate-900">{o.name}</td>
-                <td className="px-5 py-3.5 font-semibold text-emerald-800">{o.type}</td>
-                <td className="px-5 py-3.5 text-slate-500">{o.address || 'Tamil Nadu'}</td>
-                <td className="px-5 py-3.5">
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                    {o.status}
-                  </span>
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-semibold tracking-wider">
+              <tr>
+                <th className="px-6 py-3 whitespace-nowrap">Organisation Name</th>
+                <th className="px-6 py-3 whitespace-nowrap">Type</th>
+                <th className="px-6 py-3 whitespace-nowrap">Operational Region</th>
+                <th className="px-6 py-3 text-right whitespace-nowrap">Status</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-700">
+              {organisations.map(o => (
+                <tr key={o.id} className="hover:bg-slate-50/80 transition-colors">
+                  <td className="px-6 py-3.5 whitespace-nowrap font-bold text-slate-900">{o.name}</td>
+                  <td className="px-6 py-3.5 whitespace-nowrap font-semibold text-slate-700">{o.type}</td>
+                  <td className="px-6 py-3.5 whitespace-nowrap text-slate-500">{o.address || 'Tamil Nadu'}</td>
+                  <td className="px-6 py-3.5 text-right whitespace-nowrap font-semibold text-emerald-700">
+                    {o.status}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Configure Programme Modal */}

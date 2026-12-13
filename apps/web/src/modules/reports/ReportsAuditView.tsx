@@ -223,34 +223,33 @@ export const ReportsAuditView: React.FC<ReportsAuditViewProps> = ({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+            <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-semibold tracking-wider">
               <tr>
-                <th className="px-5 py-3">Timestamp</th>
-                <th className="px-5 py-3">User & Role</th>
-                <th className="px-5 py-3">Action Type</th>
-                <th className="px-5 py-3">Entity Type</th>
-                <th className="px-5 py-3">Entity ID</th>
-                <th className="px-5 py-3">Audit Details</th>
+                <th className="px-6 py-3 whitespace-nowrap">Timestamp</th>
+                <th className="px-6 py-3 whitespace-nowrap">User &amp; Role</th>
+                <th className="px-6 py-3 whitespace-nowrap">Action</th>
+                <th className="px-6 py-3 whitespace-nowrap">Entity</th>
+                <th className="px-6 py-3 whitespace-nowrap">Audit Details</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700 font-mono">
               {filteredEvents.map(evt => (
-                <tr key={evt.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-3 text-slate-500 whitespace-nowrap">
+                <tr key={evt.id} className="hover:bg-slate-50/80 transition-colors">
+                  <td className="px-6 py-3.5 text-slate-500 whitespace-nowrap">
                     {evt.timestamp?.replace('T', ' ').slice(0, 19)}
                   </td>
-                  <td className="px-5 py-3 font-sans">
+                  <td className="px-6 py-3.5 font-sans whitespace-nowrap">
                     <div className="font-bold text-slate-900">{evt.userEmail}</div>
-                    <div className="text-[10px] text-emerald-800 font-bold">{evt.userRole}</div>
+                    <div className="text-[11px] text-emerald-700 font-semibold mt-0.5">{evt.userRole}</div>
                   </td>
-                  <td className="px-5 py-3">
-                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold text-[11px]">
-                      {evt.action}
-                    </span>
+                  <td className="px-6 py-3.5 whitespace-nowrap font-bold text-slate-800">
+                    {evt.action}
                   </td>
-                  <td className="px-5 py-3 font-semibold text-slate-800">{evt.entityType}</td>
-                  <td className="px-5 py-3 text-slate-500">{evt.entityId}</td>
-                  <td className="px-5 py-3 font-sans text-slate-600 text-[11px]">
+                  <td className="px-6 py-3.5 whitespace-nowrap">
+                    <span className="font-semibold text-slate-800">{evt.entityType}</span>
+                    <span className="text-slate-400 ml-1.5">{evt.entityId}</span>
+                  </td>
+                  <td className="px-6 py-3.5 font-sans text-slate-600 text-[11px] max-w-[320px] truncate" title={evt.details ? JSON.stringify(evt.details) : ''}>
                     {evt.details ? JSON.stringify(evt.details) : '—'}
                   </td>
                 </tr>

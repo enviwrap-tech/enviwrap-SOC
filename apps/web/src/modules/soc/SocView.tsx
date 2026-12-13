@@ -406,48 +406,46 @@ export const SocView: React.FC<SocViewProps> = ({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50/90 border-b border-slate-200 text-slate-500 uppercase font-bold tracking-wider text-[11px]">
+            <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase font-semibold tracking-wider text-[11px]">
               <tr>
-                <th className="px-5 py-3.5">Sample Code</th>
-                <th className="px-5 py-3.5">Farmer &amp; Parcel</th>
-                <th className="px-5 py-3.5">Collector</th>
-                <th className="px-5 py-3.5">Geo-Centroid</th>
-                <th className="px-5 py-3.5">Depth</th>
-                <th className="px-5 py-3.5">Verified SOC</th>
-                <th className="px-5 py-3.5">Bulk Density</th>
-                <th className="px-5 py-3.5">Status</th>
+                <th className="px-6 py-3 whitespace-nowrap">Sample Code</th>
+                <th className="px-6 py-3 whitespace-nowrap">Farmer &amp; Parcel</th>
+                <th className="px-6 py-3 whitespace-nowrap">Collector &amp; Geo-Centroid</th>
+                <th className="px-6 py-3 whitespace-nowrap">Depth</th>
+                <th className="px-6 py-3 whitespace-nowrap">Verified SOC &amp; BD</th>
+                <th className="px-6 py-3 text-right whitespace-nowrap">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {filteredSamples.map(sample => (
-                <tr key={sample.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="px-5 py-3.5 font-mono font-bold text-slate-900">{sample.sampleCode}</td>
-                  <td className="px-5 py-3.5">
+                <tr key={sample.id} className="hover:bg-slate-50/80 transition-colors">
+                  <td className="px-6 py-3.5 whitespace-nowrap font-mono font-bold text-slate-900">{sample.sampleCode}</td>
+                  <td className="px-6 py-3.5 whitespace-nowrap">
                     <div className="font-bold text-slate-900">{sample.farmerName}</div>
-                    <div className="text-[11px] text-slate-500 font-mono">
+                    <div className="text-[11px] text-slate-500 font-mono mt-0.5">
                       {sample.plotCode} &bull; {sample.crop}
                     </div>
                   </td>
-                  <td className="px-5 py-3.5 text-slate-600">{sample.collectorName}</td>
-                  <td className="px-5 py-3.5 font-mono text-slate-500 tabular-nums">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-emerald-600" />
+                  <td className="px-6 py-3.5 whitespace-nowrap">
+                    <div className="text-slate-700 font-medium">{sample.collectorName}</div>
+                    <div className="text-[11px] font-mono text-slate-500 tabular-nums mt-0.5">
                       {sample.latitude.toFixed(4)}°N, {sample.longitude.toFixed(4)}°E
-                    </span>
+                    </div>
                   </td>
-                  <td className="px-5 py-3.5 tabular-nums font-medium">
+                  <td className="px-6 py-3.5 whitespace-nowrap tabular-nums font-medium text-slate-600">
                     {sample.depthStartCm}–{sample.depthEndCm} cm
                   </td>
-                  <td className="px-5 py-3.5 font-black text-emerald-700 tabular-nums">
-                    {sample.labResult?.socPercentage ? `${sample.labResult.socPercentage}%` : 'Pending'}
-                  </td>
-                  <td className="px-5 py-3.5 tabular-nums font-medium">
-                    {sample.labResult?.bulkDensityGcm3 ? `${sample.labResult.bulkDensityGcm3} g/cm³` : '—'}
-                  </td>
-                  <td className="px-5 py-3.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> {sample.status}
+                  <td className="px-6 py-3.5 whitespace-nowrap tabular-nums">
+                    <span className="font-bold text-emerald-700">
+                      {sample.labResult?.socPercentage ? `${sample.labResult.socPercentage}% SOC` : 'Pending'}
                     </span>
+                    <span className="text-slate-300 mx-1.5">&bull;</span>
+                    <span className="text-slate-600 font-medium">
+                      {sample.labResult?.bulkDensityGcm3 ? `${sample.labResult.bulkDensityGcm3} g/cm³` : '—'}
+                    </span>
+                  </td>
+                  <td className="px-6 py-3.5 text-right whitespace-nowrap font-semibold text-emerald-700">
+                    {sample.status}
                   </td>
                 </tr>
               ))}

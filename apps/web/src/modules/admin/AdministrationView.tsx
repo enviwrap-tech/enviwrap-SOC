@@ -346,45 +346,44 @@ CREATE TABLE IF NOT EXISTS calculations (
       {/* TAB 1: USERS REGISTER */}
       {adminTab === 'USERS' && (
         <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-          <div className="px-5 py-4 border-b border-slate-200 font-bold text-slate-900 text-sm flex items-center justify-between">
-            <span>Provisioned User Accounts & Roles</span>
-            <span className="text-xs text-slate-500">10 Standard Roles Enforced</span>
+          <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+            <span className="font-bold text-slate-900 text-sm">Provisioned User Accounts & Roles</span>
+            <span className="text-xs text-slate-500 whitespace-nowrap">10 Standard Roles Enforced</span>
           </div>
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
-              <tr>
-                <th className="px-5 py-3">User</th>
-                <th className="px-5 py-3">Email Address</th>
-                <th className="px-5 py-3">Assigned Role</th>
-                <th className="px-5 py-3">Tenant Organisation</th>
-                <th className="px-5 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
-              {users.map(u => {
-                const org = organisations.find(o => o.id === u.orgId);
-                return (
-                  <tr key={u.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5 font-bold text-slate-900">
-                      {u.firstName} {u.lastName}
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-slate-600">{u.email}</td>
-                    <td className="px-5 py-3.5">
-                      <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-semibold tracking-wider">
+                <tr>
+                  <th className="px-6 py-3 whitespace-nowrap">User</th>
+                  <th className="px-6 py-3 whitespace-nowrap">Assigned Role</th>
+                  <th className="px-6 py-3 whitespace-nowrap">Tenant Organisation</th>
+                  <th className="px-6 py-3 text-right whitespace-nowrap">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                {users.map(u => {
+                  const org = organisations.find(o => o.id === u.orgId);
+                  return (
+                    <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-6 py-3.5 whitespace-nowrap">
+                        <div className="font-bold text-slate-900 text-[13px]">{u.firstName} {u.lastName}</div>
+                        <div className="text-[11px] font-mono text-slate-500 mt-0.5">{u.email}</div>
+                      </td>
+                      <td className="px-6 py-3.5 whitespace-nowrap font-mono font-bold text-slate-700">
                         {u.role}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3.5">{org?.name || 'Heritage Foods Dairy Cluster'}</td>
-                    <td className="px-5 py-3.5">
-                      <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-bold flex items-center gap-1 w-max">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Active
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td className="px-6 py-3.5 whitespace-nowrap text-slate-600">
+                        {org?.name || 'Heritage Foods Dairy Cluster'}
+                      </td>
+                      <td className="px-6 py-3.5 text-right whitespace-nowrap font-semibold text-emerald-700">
+                        Active
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

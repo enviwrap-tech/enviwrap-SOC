@@ -568,12 +568,12 @@ export const EvidenceCentreView: React.FC<EvidenceCentreViewProps> = ({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="py-3.5 px-5">Document &amp; Category</th>
-                  <th className="py-3.5 px-4">Linked Parcel &amp; Producer</th>
-                  <th className="py-3.5 px-4">SHA-256 Digest</th>
-                  <th className="py-3.5 px-4">Captured &amp; Coordinates</th>
-                  <th className="py-3.5 px-4">Audit Status</th>
-                  <th className="py-3.5 px-5 text-right">Actions</th>
+                  <th className="py-3.5 px-5 whitespace-nowrap">Document &amp; Category</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Linked Parcel &amp; Producer</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">SHA-256 Digest</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Captured &amp; Coordinates</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Audit Status</th>
+                  <th className="py-3.5 px-5 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
@@ -655,13 +655,8 @@ export const EvidenceCentreView: React.FC<EvidenceCentreViewProps> = ({
                         )}
                       </td>
 
-                      <td className="py-3.5 px-4">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>
-                            {item.latitude ? 'Spatial & Digest OK' : 'Verified Digest'}
-                          </span>
-                        </span>
+                      <td className="py-3.5 px-4 whitespace-nowrap font-semibold text-emerald-700">
+                        {item.latitude ? 'Spatial & Digest OK' : 'Verified Digest'}
                       </td>
 
                       <td className="py-3.5 px-5 text-right">

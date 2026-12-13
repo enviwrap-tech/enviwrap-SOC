@@ -459,30 +459,28 @@ export const FieldOfficerFarmerDetailView: React.FC<FieldOfficerFarmerDetailView
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+            <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-semibold tracking-wider">
               <tr>
-                <th className="px-5 py-3">Date</th>
-                <th className="px-5 py-3">Activity Type</th>
-                <th className="px-5 py-3">Dosage / Quantity</th>
-                <th className="px-5 py-3">Technical Description</th>
-                <th className="px-5 py-3">Review Status</th>
+                <th className="px-6 py-3 whitespace-nowrap">Date</th>
+                <th className="px-6 py-3 whitespace-nowrap">Activity Type</th>
+                <th className="px-6 py-3 whitespace-nowrap">Dosage / Quantity</th>
+                <th className="px-6 py-3 whitespace-nowrap">Technical Description</th>
+                <th className="px-6 py-3 text-right whitespace-nowrap">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               {displayActivities.map(act => (
-                <tr key={act.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-3.5 font-mono text-slate-600">{act.date}</td>
-                  <td className="px-5 py-3.5 font-bold text-slate-900">{act.activityType}</td>
-                  <td className="px-5 py-3.5 font-mono font-semibold text-emerald-800">
+                <tr key={act.id} className="hover:bg-slate-50/80 transition-colors">
+                  <td className="px-6 py-3.5 font-mono text-slate-600 whitespace-nowrap">{act.date}</td>
+                  <td className="px-6 py-3.5 font-bold text-slate-900 whitespace-nowrap">{act.activityType}</td>
+                  <td className="px-6 py-3.5 font-mono font-semibold text-emerald-700 whitespace-nowrap">
                     {act.quantity} {act.unit}
                   </td>
-                  <td className="px-5 py-3.5 text-slate-600">
+                  <td className="px-6 py-3.5 text-slate-600 whitespace-nowrap">
                     {act.details?.fertiliserName || act.details?.tillageMethod || act.details?.residueAction || 'Agricultural practice logged'}
                   </td>
-                  <td className="px-5 py-3.5">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                      <CheckCircle2 className="w-3 h-3" /> {act.reviewStatus}
-                    </span>
+                  <td className="px-6 py-3.5 text-right whitespace-nowrap font-semibold text-emerald-700">
+                    {act.reviewStatus}
                   </td>
                 </tr>
               ))}
