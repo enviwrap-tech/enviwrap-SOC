@@ -40,6 +40,7 @@ import { SecurityAlertDrawer } from './security/SecurityAlertDrawer.js';
 import { CertificateGeneratorView } from './certification/CertificateGeneratorView.js';
 import { getUserAvatarUrl, FALLBACK_AVATAR_SVG } from '../services/userAvatar.js';
 import { BrandWatermark } from './ui/BrandWatermark.js';
+import { FarmerLang } from '../services/farmerI18n.js';
 import {
   Plot,
   LandTestReport,
@@ -79,11 +80,11 @@ const DEFAULT_ANNUR_PLOTS: Plot[] = [
       type: 'Polygon',
       coordinates: [
         [
-          [77.1320, 11.2325],
-          [77.1365, 11.2360],
-          [77.1380, 11.2345],
-          [77.1340, 11.2310],
-          [77.1320, 11.2325]
+          [77.1410, 11.2380],
+          [77.1411, 11.2391],
+          [77.1422, 11.2390],
+          [77.1421, 11.2379],
+          [77.1410, 11.2380]
         ]
       ]
     },
@@ -114,11 +115,11 @@ const DEFAULT_ANNUR_PLOTS: Plot[] = [
       type: 'Polygon',
       coordinates: [
         [
-          [77.1210, 11.2460],
-          [77.1245, 11.2495],
-          [77.1265, 11.2480],
-          [77.1230, 11.2445],
-          [77.1210, 11.2460]
+          [77.1220, 11.2485],
+          [77.1221, 11.2495],
+          [77.1232, 11.2494],
+          [77.1231, 11.2484],
+          [77.1220, 11.2485]
         ]
       ]
     },
@@ -269,7 +270,9 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
   onRefreshData,
   showToast
 }) => {
-  // Navigation tabs for Farmer (including new Live Dashboard)
+  // Navigation tabs & Bilingual Farmer Language (English / Tamil)
+  const [farmerLang, setFarmerLang] = useState<FarmerLang>('en');
+  const isTa = farmerLang === 'ta';
   const [activeTab, setActiveTab] = useState<
     'LIVE_DASHBOARD' | 'PLOTS' | 'LAND_REPORTS' | 'REMOTE_SENSING' | 'COMPARISON' | 'AI_ADVISORY' | 'CARBON_EARNINGS'
   >('LIVE_DASHBOARD');
@@ -447,8 +450,30 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
           </div>
         </div>
 
-        {/* Action Controls, Alert Messaging, Satellite & Logout */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Language Toggle, Alert Messaging, Satellite & Logout */}
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Prominent English / Tamil Conversion Pill */}
+          <div className="flex items-center bg-emerald-50 border border-emerald-200 rounded-xl p-0.5 text-xs font-extrabold">
+            <button
+              type="button"
+              onClick={() => setFarmerLang('en')}
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                !isTa ? 'bg-emerald-700 text-white shadow-2xs' : 'text-emerald-800 hover:bg-emerald-100'
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setFarmerLang('ta')}
+              className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                isTa ? 'bg-emerald-700 text-white shadow-2xs' : 'text-emerald-800 hover:bg-emerald-100'
+              }`}
+            >
+              தமிழ்
+            </button>
+          </div>
+
           {/* Real-time Alert Notification Button */}
           <button
             onClick={() => setIsAlertDrawerOpen(true)}
@@ -456,7 +481,7 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
             title="Open Security & MRV Alert Notifications"
           >
             <Bell className="w-4 h-4 text-emerald-700" />
-            <span className="hidden md:inline">Alerts</span>
+            <span className="hidden md:inline">{isTa ? 'அறிவிப்புகள்' : 'Alerts'}</span>
             <span className="w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center">
               3
             </span>
@@ -466,26 +491,20 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
           <button
             onClick={() => setIsFieldSatelliteModalOpen(true)}
             className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 transition-all flex items-center gap-1.5 text-xs font-bold shadow-2xs cursor-pointer"
-            title="Open Field Satellite View Console (Sentinel-2 & Annur Cadastre)"
+            title="Open Field Satellite View Console"
           >
             <Satellite className="w-3.5 h-3.5 text-sky-600" />
-            <span className="hidden sm:inline">Satellite View</span>
-            <span className="text-[10px] bg-white text-sky-800 px-1.5 py-0.5 rounded font-mono font-bold hidden md:inline border border-sky-200">
-              Annur CBE
-            </span>
+            <span className="hidden sm:inline">{isTa ? 'நிற வரைபடம்' : 'Yield Map'}</span>
           </button>
 
           {/* TN Patta-Chitta & FMB GIS Button */}
           <button
             onClick={() => setIsPattaChittaModalOpen(true)}
             className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-500 transition-all flex items-center gap-1.5 text-xs font-bold shadow-xs cursor-pointer"
-            title="Tamil Nadu Government Patta-Chitta & FMB GIS Portal (All 38 Districts & Annur Farmland)"
+            title="Tamil Nadu Government Patta-Chitta & FMB GIS Portal"
           >
             <Building2 className="w-3.5 h-3.5 text-white" />
-            <span className="hidden sm:inline">TN Patta-Chitta</span>
-            <span className="text-[10px] bg-white/20 text-white px-1.5 py-0.5 rounded font-mono font-bold hidden md:inline">
-              FMB GIS
-            </span>
+            <span className="hidden sm:inline">{isTa ? 'பட்டா சிட்டா' : 'TN Patta-Chitta'}</span>
           </button>
 
           <div className="hidden sm:flex items-center gap-2.5 pl-2 border-l border-slate-200">
@@ -519,23 +538,22 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
         </div>
       </header>
 
-      {/* 2. SUB-NAVIGATION TABS */}
+      {/* 2. SIMPLE FARMER NAVIGATION TABS (BILINGUAL ENGLISH / TAMIL) */}
       <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/90 sticky top-[84px] z-30 px-4 sm:px-8 mt-3 shadow-2xs">
         <div className="flex items-center gap-2 overflow-x-auto py-2.5 max-w-7xl mx-auto scrollbar-none">
-          {/* TAB 0: LIVE TELEMETRY DASHBOARD */}
           <button
             onClick={() => {
               setActiveTab('LIVE_DASHBOARD');
               setIsDrawingPlot(false);
             }}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
               activeTab === 'LIVE_DASHBOARD'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-900'
             }`}
           >
-            <Radio className="w-4 h-4 text-emerald-300 animate-pulse" />
-            <span>Live Telemetry & IoT</span>
+            <span>🏡</span>
+            <span>{isTa ? 'என் நிலம் & நிலை' : 'My Farm Home'}</span>
           </button>
 
           <button
@@ -543,140 +561,83 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
               setActiveTab('PLOTS');
               setIsDrawingPlot(false);
             }}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
               activeTab === 'PLOTS'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-900'
             }`}
           >
             <MapPin className="w-4 h-4" />
-            <span>My Farm Parcels</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('LAND_REPORTS')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
-              activeTab === 'LAND_REPORTS'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-900'
-            }`}
-          >
-            <TestTube className="w-4 h-4" />
-            <span>Land & Soil Reports</span>
+            <span>{isTa ? 'நிலம் & அளவை' : 'My Plot & Map'}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('REMOTE_SENSING')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
               activeTab === 'REMOTE_SENSING'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-900'
             }`}
           >
             <Satellite className="w-4 h-4" />
-            <span>Satellite Crop Health</span>
+            <span>{isTa ? 'பயிர் ஆரோக்கியம்' : 'Crop Health'}</span>
           </button>
 
           <button
-            onClick={() => setActiveTab('COMPARISON')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
-              activeTab === 'COMPARISON'
+            onClick={() => setActiveTab('LAND_REPORTS')}
+            className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
+              activeTab === 'LAND_REPORTS'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-900'
             }`}
           >
-            <Scale className="w-4 h-4" />
-            <span>Ground vs Satellite Verification</span>
+            <TestTube className="w-4 h-4" />
+            <span>{isTa ? 'மண் & நீர் அறிக்கை' : 'Soil & Water Test'}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('AI_ADVISORY')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
               activeTab === 'AI_ADVISORY'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-900'
             }`}
           >
             <BrainCircuit className="w-4 h-4" />
-            <span>Crop & Soil Advisory</span>
+            <span>{isTa ? 'பயிர் ஆலோசனை' : 'Farm Advice'}</span>
           </button>
 
           <button
             onClick={() => setActiveTab('CARBON_EARNINGS')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
+            className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
               activeTab === 'CARBON_EARNINGS'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'text-slate-600 hover:bg-emerald-50 hover:text-emerald-900'
             }`}
           >
             <Award className="w-4 h-4" />
-            <span>Carbon Credits & Biomass</span>
+            <span>{isTa ? 'வருமானம் & சான்றிதழ்' : 'Carbon Income (₹)'}</span>
           </button>
         </div>
       </div>
 
       {/* 3. MAIN BODY CONTAINER */}
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 mt-6 space-y-6">
-        {/* KPI Telemetry Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Total Farm Land</span>
-            <span className="text-xl font-bold text-slate-900 mt-1 block">
-              {totalAcres.toFixed(1)} Acres
-            </span>
-            <span className="text-xs text-slate-600 font-medium">
-              {displayPlots.length} Verified Parcels
-            </span>
-          </div>
-
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Field Match Score</span>
-            <span className="text-xl font-bold text-slate-900 mt-1 block">
-              {comparisonData?.comparison.overallAgreementPct || 88.5}%
-            </span>
-            <span className="text-xs text-emerald-800 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 inline-block mt-0.5">
-              High Correlation
-            </span>
-          </div>
-
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Carbon Credits</span>
-            <span className="text-xl font-bold text-slate-900 mt-1 block">
-              +18.4 tCO₂e
-            </span>
-            <span className="text-xs text-slate-600 font-medium">
-              ₹36,800 Insetting Value
-            </span>
-          </div>
-
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Biomass Supplied</span>
-            <span className="text-xl font-bold text-slate-900 mt-1 block">
-              4.2 MT
-            </span>
-            <span className="text-xs text-slate-600 font-medium">
-              Avoided Field Burning
-            </span>
-          </div>
-
-          <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs col-span-2 sm:col-span-1">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block">Farm Advisory</span>
-            <span className="text-sm font-bold text-slate-900 mt-1 block truncate">
-              {comparisonData?.advisory.primaryDiagnosis || 'Optimal Canopy Vigor'}
-            </span>
-            <span className="text-xs text-slate-600 font-medium flex items-center gap-1 mt-0.5">
-              <span>96.8% Confidence</span>
-            </span>
-          </div>
-        </div>
-
-        {/* TAB 0: LIVE TELEMETRY & IOT DASHBOARD */}
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 mt-5 space-y-6">
+        {/* TAB 0: SIMPLE FARMER HOME + YIELD COLOR MAP */}
         {activeTab === 'LIVE_DASHBOARD' && (
           <LiveFarmTelemetryDashboard
             selectedPlot={selectedPlot}
+            plots={displayPlots}
+            onSelectPlot={p => setSelectedPlot(p)}
             farmerName={`${currentUser.firstName} ${currentUser.lastName}`}
+            language={farmerLang}
             onOpenSatelliteConsole={() => setIsFieldSatelliteModalOpen(true)}
             onOpenPattaChitta={() => setIsPattaChittaModalOpen(true)}
+            onOpenPlotter={() => {
+              setActiveTab('PLOTS');
+              setIsDrawingPlot(true);
+            }}
+            onOpenCropHealth={() => setActiveTab('REMOTE_SENSING')}
           />
         )}
 
@@ -898,12 +859,14 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
           </div>
         )}
 
-        {/* TAB 3: REMOTE SENSING 14 INDICES */}
+        {/* TAB 3: REMOTE SENSING 14 INDICES (SIMPLE FARMER MODE BY DEFAULT) */}
         {activeTab === 'REMOTE_SENSING' && (
           <RemoteSensingIndicesView
             plotCode={selectedPlot?.plotCode}
             farmerName={`${currentUser.firstName} ${currentUser.lastName}`}
             onOpenGroundComparison={() => setActiveTab('COMPARISON')}
+            language={farmerLang}
+            simpleMode={true}
           />
         )}
 

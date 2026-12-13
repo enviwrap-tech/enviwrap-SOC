@@ -1,66 +1,92 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Radio,
   Satellite,
   Droplets,
-  Thermometer,
-  Wind,
   Sun,
-  Activity,
   Award,
-  TrendingUp,
   ShieldCheck,
   CheckCircle2,
   RefreshCw,
   Clock,
-  Sparkles,
   MapPin,
-  Compass
+  Sprout,
+  Sliders,
+  Volume2,
+  Building2,
+  Plus
 } from 'lucide-react';
-import { Plot } from '@enviwrap/shared-types';
+import { Plot, computePlotVegetationZones } from '@enviwrap/shared-types';
+import { PlotMap } from '../gis/PlotMap.js';
+import { FarmerLang, speakFarmerText } from '../../services/farmerI18n.js';
 
 interface LiveFarmTelemetryDashboardProps {
   selectedPlot: Plot;
+  plots?: Plot[];
+  onSelectPlot?: (plot: Plot) => void;
   farmerName: string;
+  language?: FarmerLang;
   onOpenSatelliteConsole?: () => void;
   onOpenPattaChitta?: () => void;
+  onOpenPlotter?: () => void;
+  onOpenCropHealth?: () => void;
 }
 
 export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProps> = ({
   selectedPlot,
+  plots = [],
+  onSelectPlot,
   farmerName,
+  language = 'en',
   onOpenSatelliteConsole,
-  onOpenPattaChitta
+  onOpenPattaChitta,
+  onOpenPlotter,
+  onOpenCropHealth
 }) => {
-  // Live ticking orbit countdown to next Sentinel-2 pass
-  const [secondsToNextPass, setSecondsToNextPass] = useState(11645); // ~3 hrs 14 mins
+  const isTa = language === 'ta';
+  const [showTechnicalDetails, setShowTechnicalDetails] = useState(false);
+
+  // Live telemetry state (for optional Officer view)
+  const [secondsToNextPass, setSecondsToNextPass] = useState(11645);
   const [carbonAccrual, setCarbonAccrual] = useState(18.4205);
   const [soilMoistureLive, setSoilMoistureLive] = useState(24.2);
   const [lastHeartbeat, setLastHeartbeat] = useState(new Date().toLocaleTimeString());
   const [isLiveStreaming, setIsLiveStreaming] = useState(true);
 
-  // Tick timers
-  useEffect(() => {
-    if (!isLiveStreaming) return;
+  const displayPlots = plots.length > 0 ? plots : [selectedPlot];
 
+  const veg = useMemo(() => computePlotVegetationZones(selectedPlot, 5), [selectedPlot]);
+
+  useEffect(() => {
+    if (!isLiveStreaming || !showTechnicalDetails) return;
     const interval = setInterval(() => {
-      setSecondsToNextPass(prev => (prev > 0 ? prev - 1 : 172800)); // Reset to 48h after pass
-      // Micro-increment carbon accrual to simulate live sequestration
+      setSecondsToNextPass(prev => (prev > 0 ? prev - 1 : 172800));
       setCarbonAccrual(prev => +(prev + 0.00002).toFixed(5));
-      // Subtle natural fluctuations in live soil moisture sensor
-      setSoilMoistureLive(prev => +(24.2 + (Math.sin(Date.now() / 15000) * 0.4)).toFixed(1));
+      setSoilMoistureLive(+(24.2 + Math.sin(Date.now() / 15000) * 0.4).toFixed(1));
       setLastHeartbeat(new Date().toLocaleTimeString());
     }, 1500);
-
     return () => clearInterval(interval);
-  }, [isLiveStreaming]);
+  }, [isLiveStreaming, showTechnicalDetails]);
 
   const hours = Math.floor(secondsToNextPass / 3600);
   const minutes = Math.floor((secondsToNextPass % 3600) / 60);
   const seconds = secondsToNextPass % 60;
   const countdownFormatted = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
 
-  // 7-day remote sensing satellite index time-series
+  const cropHealthLabel =
+    veg.meanNdvi >= 0.62
+      ? isTa ? 'நன்றாக வளர்கிறது (பச்சை)' : 'Growing Well (Green)'
+      : veg.meanNdvi >= 0.45
+      ? isTa ? 'சற்று குறைவு (ஆரஞ்சு)' : 'Moderate Care Needed (Orange)'
+      : isTa ? 'பயிர் பலவீனம் (சிவப்பு)' : 'Poor Yield Alert (Red)';
+
+  const waterNeedOk = veg.meanNdmi >= 0.22;
+
+  const voiceAdvice = isTa
+    ? `வணக்கம் ${farmerName}. உங்கள் ${selectedPlot.plotCode} நிலத்தில் பச்சை பகுதி ${veg.highYieldPct} சதவீதம் நல்ல மகசூலாக உள்ளது. ஆரஞ்சு பகுதி ${veg.lowYieldPct} சதவீதம் மற்றும் சிவப்பு பகுதி ${veg.poorYieldPct} சதவீதம் சற்று கவனம் தேவை. மண் ஈரப்பதம் ${waterNeedOk ? 'போதுமானதாக உள்ளது.' : 'குறைவாக உள்ளது, இன்று தண்ணீர் பாய்ச்சவும்.'}`
+    : `Hello ${farmerName}. In your field ${selectedPlot.plotCode}, ${veg.highYieldPct} percent is Green higher yield, ${veg.lowYieldPct} percent is Orange lower yield, and ${veg.poorYieldPct} percent is Red poor yield patch. Soil moisture is ${
+        waterNeedOk ? 'adequate today.' : 'low, please water the Orange and Red spots today.'
+      }`;
+
   const historicalPasses = [
     { date: 'Aug 04', ndvi: 0.62, ndmi: 0.38, evi: 0.54 },
     { date: 'Aug 09', ndvi: 0.67, ndmi: 0.41, evi: 0.58 },
@@ -68,314 +94,301 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
     { date: 'Aug 19', ndvi: 0.74, ndmi: 0.45, evi: 0.65 },
     { date: 'Aug 24', ndvi: 0.76, ndmi: 0.44, evi: 0.67 },
     { date: 'Aug 29', ndvi: 0.78, ndmi: 0.46, evi: 0.69 },
-    { date: 'Sep 03 (Live)', ndvi: 0.79, ndmi: 0.47, evi: 0.70 }
+    { date: 'Sep 03', ndvi: 0.79, ndmi: 0.47, evi: 0.70 }
   ];
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
-      {/* 1. Live Telemetry Control Banner */}
-      <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-800 relative overflow-hidden">
-        {/* Glow ambient background */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-800">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-mono font-bold text-[11px] border border-emerald-500/30">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                <span>LIVE TELEMETRY STREAM</span>
-              </span>
-              <span className="text-slate-400 text-xs font-mono">
-                Station ID: IOT-TN-CBE-ANNUR-01
-              </span>
-            </div>
-
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Real-Time Farm & Satellite Observation Desk
+      {/* 1. CALM, SIMPLE WELCOME & VOICE GUIDANCE BANNER */}
+      <div className="bg-gradient-to-r from-emerald-50 via-white to-amber-50/40 rounded-3xl p-5 sm:p-7 border border-emerald-200/90 shadow-xs space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+              <span>🌾</span>
+              <span>{isTa ? 'எளிய விவசாயி வழிகாட்டி' : 'Simple Farmer Dashboard'}</span>
+              <span>&bull;</span>
+              <span>{selectedPlot.plotCode}</span>
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              {isTa
+                ? `வணக்கம் ${farmerName} — உங்கள் வயலின் இன்றைய நிலை`
+                : `Welcome ${farmerName} — Your Field at a Glance`}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Synchronizing ESA Sentinel-2B 10m multispectral spaceborne reflectance with on-farm soil probe telemetry across Parcel <span className="font-mono text-emerald-400 font-bold">{selectedPlot.plotCode}</span> ({farmerName}, Annur Basin).
+            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
+              {isTa
+                ? 'கீழே உள்ள வரைபடத்தில் பச்சை = அதிக மகசூல், ஆரஞ்சு = குறைந்த மகசூல், சிவப்பு = மிகவும் குறைந்த மகசூல் என எளிதாகப் பார்க்கலாம்.'
+                : 'Look at the color map below: Green = Higher Yield, Orange = Lower Yield, Red = Very Poor Yield patch where care is needed.'}
             </p>
           </div>
 
-          {/* Live Orbit Countdown Badge */}
-          <div className="bg-slate-800/90 backdrop-blur-md p-4 rounded-2xl border border-slate-700/80 shrink-0 space-y-1 min-w-[220px]">
-            <div className="flex items-center justify-between text-[11px] font-mono text-cyan-400">
-              <span className="flex items-center gap-1">
-                <Satellite className="w-3.5 h-3.5" />
-                <span>Sentinel-2B Overpass</span>
-              </span>
-              <span className="bg-cyan-950 text-cyan-300 px-1.5 py-0.5 rounded text-[10px]">
-                Orbit #429
-              </span>
-            </div>
-            <div className="text-3xl font-mono font-black text-white tracking-wider">
-              {countdownFormatted}
-            </div>
-            <div className="flex items-center justify-between text-[10px] text-slate-400">
-              <span>Cloud: 0.0% (Clear Sky)</span>
-              <span>Sub-satellite: 10m GSD</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Live Status Indicators */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 pt-1">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span className="text-slate-300 font-medium">IoT Sensor Hub: Healthy</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-slate-400" />
-              <span>Last Heartbeat: {lastHeartbeat}</span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
-              onClick={() => setIsLiveStreaming(!isLiveStreaming)}
-              className={`px-3 py-1 rounded-xl text-[11px] font-bold font-mono transition-all flex items-center gap-1 cursor-pointer ${
-                isLiveStreaming
-                  ? 'bg-emerald-950 text-emerald-300 border border-emerald-700'
-                  : 'bg-slate-800 text-slate-400 border border-slate-700'
-              }`}
+              type="button"
+              onClick={() => speakFarmerText(voiceAdvice, language)}
+              className="px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
             >
-              <RefreshCw className={`w-3 h-3 ${isLiveStreaming ? 'animate-spin' : ''}`} />
-              <span>{isLiveStreaming ? 'Live Stream Active' : 'Stream Paused'}</span>
+              <Volume2 className="w-4 h-4" />
+              <span>{isTa ? 'ஆலோசனையை குரலில் கேட்க' : 'Listen in Voice'}</span>
             </button>
 
-            {onOpenSatelliteConsole && (
+            {onOpenPlotter && (
               <button
-                onClick={onOpenSatelliteConsole}
-                className="px-3 py-1 rounded-xl bg-cyan-950 text-cyan-300 border border-cyan-800 text-[11px] font-bold font-mono hover:bg-cyan-900 transition-colors cursor-pointer"
+                type="button"
+                onClick={onOpenPlotter}
+                className="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
               >
-                Inspect 10m Bands
+                <Plus className="w-4 h-4" />
+                <span>{isTa ? 'புதிய நிலம் அளக்க' : 'Mark My Land'}</span>
               </button>
             )}
           </div>
         </div>
+
+        {/* Field Picker Buttons */}
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-emerald-100">
+          <span className="text-xs font-bold text-slate-500 mr-1">
+            {isTa ? 'நிலத்தை தேர்வு செய்க:' : 'Choose Field:'}
+          </span>
+          {displayPlots.map(plot => {
+            const isSel = plot.id === selectedPlot.id;
+            return (
+              <button
+                key={plot.id}
+                type="button"
+                onClick={() => onSelectPlot && onSelectPlot(plot)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all flex items-center gap-2 cursor-pointer border ${
+                  isSel
+                    ? 'bg-emerald-700 text-white border-emerald-700 shadow-xs'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
+                }`}
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>{plot.plotCode}</span>
+                <span className={isSel ? 'text-emerald-200' : 'text-slate-400'}>
+                  ({plot.currentCrop || 'Crop'} &bull; {(plot.areaHa * 2.471).toFixed(1)} {isTa ? 'ஏக்கர்' : 'Ac'})
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* 2. Four Live Telemetry Dashboard Cards */}
+      {/* 2. 4 GIANT SIMPLE ACTION / PICTURE STATUS CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card A: Root-Zone Soil Moisture & Temp */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+        {/* Card 1: Crop Yield Health */}
+        <div className="bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-xs space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Root-Zone Moisture
+            <span className="text-xs font-extrabold text-slate-600">
+              {isTa ? '1. பயிர் வளர்ச்சி & மகசூல்' : '1. Crop Growth & Yield'}
             </span>
-            <span className="p-1.5 rounded-lg bg-blue-50 text-blue-700">
+            <span className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
+              <Sprout className="w-4 h-4" />
+            </span>
+          </div>
+          <div className="text-lg font-black text-slate-900">{cropHealthLabel}</div>
+          <div className="flex items-center gap-2 text-[11px] font-bold">
+            <span className="px-2 py-0.5 rounded bg-green-100 text-green-800">🟢 {veg.highYieldPct}%</span>
+            <span className="px-2 py-0.5 rounded bg-orange-100 text-orange-800">🟠 {veg.lowYieldPct}%</span>
+            <span className="px-2 py-0.5 rounded bg-red-100 text-red-800">🔴 {veg.poorYieldPct}%</span>
+          </div>
+          <p className="text-xs text-slate-500">
+            {isTa
+              ? `மதிப்பீடு: ஏக்கருக்கு ~${(veg.estimatedYieldTha * 4).toFixed(1)} குவிண்டால்`
+              : `Est. Yield: ~${veg.estimatedYieldTha} tonnes / hectare`}
+          </p>
+        </div>
+
+        {/* Card 2: Watering Simple Check */}
+        <div className={`bg-white rounded-2xl border-2 p-5 shadow-xs space-y-2.5 ${waterNeedOk ? 'border-sky-200' : 'border-orange-300'}`}>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-extrabold text-slate-600">
+              {isTa ? '2. தண்ணீர் தேவையா?' : '2. Need Water Today?'}
+            </span>
+            <span className="p-2 rounded-xl bg-sky-100 text-sky-700">
               <Droplets className="w-4 h-4" />
             </span>
           </div>
-          <div>
-            <div className="text-2xl font-bold text-slate-900 flex items-baseline gap-2">
-              <span>{soilMoistureLive}%</span>
-              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                Optimal Vigor
-              </span>
-            </div>
-            <span className="text-[11px] text-slate-500 block mt-1">
-              Capacitive Probe at 15cm & 30cm depth
-            </span>
+          <div className="text-lg font-black text-slate-900">
+            {waterNeedOk
+              ? isTa ? 'ஈரப்பதம் போதும்' : 'Enough Water Now'
+              : isTa ? 'தண்ணீர் பாய்ச்சவும்' : 'Water Field Today'}
           </div>
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-            <span>Soil Temp: 28.1°C</span>
-            <span>EC: 0.38 dS/m</span>
+          <div className="text-xs font-semibold text-sky-800 bg-sky-50 px-2.5 py-1 rounded-lg inline-block">
+            {isTa ? `மண் ஈரம்: ${soilMoistureLive}%` : `Soil Moisture: ${soilMoistureLive}%`}
           </div>
+          <p className="text-xs text-slate-500">
+            {waterNeedOk
+              ? isTa ? 'இன்று பாசனம் அவசியமில்லை' : 'No watering needed today'
+              : isTa ? 'சிவப்பு/ஆரஞ்சு பகுதியில் நீர் பாய்ச்சவும்' : 'Irrigate orange & red patches'}
+          </p>
         </div>
 
-        {/* Card B: Live Carbon Accrual Meter */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+        {/* Card 3: Simple Earnings */}
+        <div className="bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-xs space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Carbon Accrual Ticker
+            <span className="text-xs font-extrabold text-slate-600">
+              {isTa ? '3. கார்பன் கூடுதல் வருமானம்' : '3. Extra Carbon Income'}
             </span>
-            <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-700">
+            <span className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
               <Award className="w-4 h-4" />
             </span>
           </div>
-          <div>
-            <div className="text-2xl font-bold text-emerald-700 font-mono tracking-tight flex items-baseline gap-1">
-              <span>+{carbonAccrual.toFixed(4)}</span>
-              <span className="text-xs font-sans text-slate-500">tCO₂e</span>
-            </div>
-            <span className="text-[11px] text-slate-500 block mt-1">
-              ₹{(carbonAccrual * 2000).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Insetting Value
-            </span>
+          <div className="text-2xl font-black text-emerald-700">
+            ₹{Math.round(carbonAccrual * 2000).toLocaleString('en-IN')}
           </div>
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-            <span>Verra VM0042 Aligned</span>
-            <span className="text-emerald-700 font-bold">+₹4.20/hr</span>
+          <div className="text-xs font-semibold text-slate-600">
+            +{carbonAccrual.toFixed(1)} tCO₂e {isTa ? 'சேமிப்பு' : 'Saved'}
           </div>
+          <p className="text-xs text-slate-500">
+            {isTa ? 'பயிர் கழிவு எரிக்காததால் கிடைத்த வருமானம்' : 'Earned by keeping crop residue in soil'}
+          </p>
         </div>
 
-        {/* Card C: Microclimate & Evapotranspiration */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+        {/* Card 4: Patta & Quick Access */}
+        <div className="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-xs space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              On-Farm Microclimate
+            <span className="text-xs font-extrabold text-slate-600">
+              {isTa ? '4. பட்டா & நில பதிவு' : '4. Land Record & Patta'}
             </span>
-            <span className="p-1.5 rounded-lg bg-amber-50 text-amber-700">
-              <Sun className="w-4 h-4" />
-            </span>
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-slate-900 flex items-baseline gap-2">
-              <span>31.5°C</span>
-              <span className="text-xs text-slate-500 font-normal">RH 56%</span>
-            </div>
-            <span className="text-[11px] text-slate-500 block mt-1">
-              Wind: 8.2 km/h WNW • Solar: 845 W/m²
-            </span>
-          </div>
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-            <span>Daily ET₀: 4.1 mm/day</span>
-            <span className="text-blue-700 font-semibold">Low Water Loss</span>
-          </div>
-        </div>
-
-        {/* Card D: Cadastral Alignment Status */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-              Cadastral Integrity
-            </span>
-            <span className="p-1.5 rounded-lg bg-teal-50 text-teal-700">
+            <span className="p-2 rounded-xl bg-teal-100 text-teal-700">
               <ShieldCheck className="w-4 h-4" />
             </span>
           </div>
-          <div>
-            <div className="text-2xl font-bold text-slate-900 flex items-baseline gap-2">
-              <span>100% Match</span>
-            </div>
-            <span className="text-[11px] text-slate-500 block mt-1">
-              TN Patta #1428 • SF 184/1A (Annur)
-            </span>
+          <div className="text-lg font-black text-slate-900">
+            {isTa ? 'சரிபார்க்கப்பட்டது ✓' : '100% Verified ✓'}
           </div>
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-slate-500">Collabland FMB</span>
-            {onOpenPattaChitta ? (
+          <div className="text-xs font-semibold text-slate-600">
+            {isTa ? `பட்டா #${selectedPlot.cadastral?.pattaNumber || '1428'}` : `Patta #${selectedPlot.cadastral?.pattaNumber || '1428'} • ${selectedPlot.cadastral?.surveyNumber || 'SF 184/1A'}`}
+          </div>
+          <div className="flex items-center gap-2 pt-0.5">
+            {onOpenPattaChitta && (
               <button
+                type="button"
                 onClick={onOpenPattaChitta}
-                className="text-teal-700 font-bold hover:underline cursor-pointer"
+                className="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1 cursor-pointer"
               >
-                Inspect FMB
+                <Building2 className="w-3.5 h-3.5" />
+                <span>{isTa ? 'பட்டா பார்க்க' : 'Open Patta'}</span>
               </button>
-            ) : (
-              <span className="text-teal-700 font-bold">Verified</span>
+            )}
+            {onOpenCropHealth && (
+              <button
+                type="button"
+                onClick={onOpenCropHealth}
+                className="text-xs font-bold text-sky-700 hover:underline cursor-pointer ml-auto"
+              >
+                {isTa ? 'முழு விவரம் →' : 'Full Health →'}
+              </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* 3. Real-Time Spectral Index Multi-Pass Trajectory Chart */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      {/* 3. INTERACTIVE FIELD YIELD & VEGETATION MAP DIRECTLY ON HOME */}
+      <div className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span className="text-[11px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 uppercase">
-              Sentinel-2 Multi-Temporal Analysis
-            </span>
-            <h3 className="text-xl font-extrabold text-slate-900 mt-1">
-              Vegetation Health (NDVI) & Canopy Moisture (NDMI) Trajectory
+            <h3 className="text-base sm:text-lg font-black text-slate-900">
+              {isTa
+                ? `🗺️ வயல் மகசூல் மற்றும் பசுமை நிற வரைபடம் — ${selectedPlot.plotCode}`
+                : `🗺️ Field Yield & Vegetation Color Map — ${selectedPlot.plotCode}`}
             </h3>
             <p className="text-xs text-slate-500">
-              Continuous 10-meter resolution optical passes over {selectedPlot.plotCode} across the Kharif growing season.
+              {isTa
+                ? 'வரைபடத்தில் எந்த நிறப் பகுதியையும் தொட்டால் அந்த இடத்தின் வளர்ச்சியை அறியலாம்.'
+                : 'Click any field on the map to inspect Green (Higher Yield), Orange (Lower Yield), and Red (Very Poor Yield) zones.'}
             </p>
           </div>
-
-          <div className="flex items-center gap-4 text-xs font-semibold">
-            <span className="flex items-center gap-1.5 text-emerald-700">
-              <span className="w-3 h-3 rounded-full bg-emerald-500" />
-              <span>NDVI (Crop Vigor)</span>
+          <div className="flex items-center gap-2 text-xs font-bold flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-green-100 text-green-800 border border-green-300">
+              🟢 {isTa ? 'அதிக மகசூல்' : 'Higher Yield'}: {veg.highYieldPct}%
             </span>
-            <span className="flex items-center gap-1.5 text-blue-700">
-              <span className="w-3 h-3 rounded-full bg-blue-500" />
-              <span>NDMI (Canopy Moisture)</span>
+            <span className="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 border border-orange-300">
+              🟠 {isTa ? 'குறைந்த மகசூல்' : 'Lower Yield'}: {veg.lowYieldPct}%
             </span>
-            <span className="flex items-center gap-1.5 text-teal-700">
-              <span className="w-3 h-3 rounded-full bg-teal-500" />
-              <span>EVI (Biomass)</span>
+            <span className="px-2.5 py-1 rounded-full bg-red-100 text-red-800 border border-red-300">
+              🔴 {isTa ? 'மிகக் குறைவு' : 'Very Poor'}: {veg.poorYieldPct}%
             </span>
           </div>
         </div>
 
-        {/* SVG Multi-Line Chart with Live Data Points */}
-        <div className="relative pt-4 pb-2">
-          <div className="w-full h-56 sm:h-64 flex items-end justify-between gap-2 px-2 border-b border-l border-slate-200 relative">
-            {/* Horizontal Grid lines */}
-            <div className="absolute inset-x-0 top-0 border-b border-slate-100 flex items-center justify-end pr-2 text-[10px] text-slate-400">
-              1.00 Max
-            </div>
-            <div className="absolute inset-x-0 top-1/4 border-b border-slate-100 flex items-center justify-end pr-2 text-[10px] text-slate-400">
-              0.75 High Vigor
-            </div>
-            <div className="absolute inset-x-0 top-2/4 border-b border-slate-100 flex items-center justify-end pr-2 text-[10px] text-slate-400">
-              0.50 Moderate
-            </div>
-            <div className="absolute inset-x-0 top-3/4 border-b border-slate-100 flex items-center justify-end pr-2 text-[10px] text-slate-400">
-              0.25 Low
+        <PlotMap
+          plots={displayPlots}
+          selectedPlotId={selectedPlot.id}
+          onSelectPlot={p => onSelectPlot && onSelectPlot(p)}
+        />
+      </div>
+
+      {/* 4. OPTIONAL EXPANDABLE TECHNICAL IOT & SATELLITE DRAWER (FOR OFFICERS) */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-slate-600 font-semibold">
+            <Sliders className="w-4 h-4 text-slate-500" />
+            <span>
+              {isTa
+                ? 'அதிகாரிகள் & ஆய்வகத்திற்கான செயற்கைக்கோள் / சென்சார் விவரங்கள்'
+                : 'Technical IoT Sensors & Sentinel-2 Orbit Details (For Officers)'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowTechnicalDetails(v => !v)}
+            className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+          >
+            {showTechnicalDetails
+              ? isTa ? 'சுருக்குக' : 'Hide Technical View'
+              : isTa ? 'விவரங்களை பார்க்க' : 'Open Technical View'}
+          </button>
+        </div>
+
+        {showTechnicalDetails && (
+          <div className="mt-5 space-y-5 pt-5 border-t border-slate-100">
+            <div className="bg-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div className="text-[11px] font-mono text-emerald-400 font-bold">
+                  LIVE TELEMETRY &bull; {lastHeartbeat}
+                </div>
+                <div className="text-lg font-extrabold mt-0.5">
+                  Sentinel-2B Overpass Countdown: <span className="font-mono text-cyan-300">{countdownFormatted}</span>
+                </div>
+                <div className="text-xs text-slate-400">
+                  Microclimate: 31.5°C • RH 56% • Daily ET₀: 4.1 mm/day
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setIsLiveStreaming(!isLiveStreaming)}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-800 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLiveStreaming ? 'animate-spin' : ''}`} />
+                  <span>{isLiveStreaming ? 'Live' : 'Paused'}</span>
+                </button>
+                {onOpenSatelliteConsole && (
+                  <button
+                    onClick={onOpenSatelliteConsole}
+                    className="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold cursor-pointer"
+                  >
+                    Inspect 10m Console
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Passes Bar / Points Representation */}
-            {historicalPasses.map((pass, idx) => {
-              const isLive = idx === historicalPasses.length - 1;
-              return (
-                <div key={pass.date} className="flex-1 flex flex-col items-center h-full justify-end group z-10">
-                  {/* Tooltip on hover */}
-                  <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-12 bg-slate-900 text-white text-[11px] font-mono py-1 px-2.5 rounded-lg shadow-lg pointer-events-none whitespace-nowrap z-20">
-                    <div>{pass.date}: NDVI {pass.ndvi} • NDMI {pass.ndmi}</div>
+            <div className="h-44 flex items-end justify-between gap-2 px-2 border-b border-l border-slate-200">
+              {historicalPasses.map((pass, idx) => (
+                <div key={pass.date} className="flex-1 flex flex-col items-center h-full justify-end">
+                  <div className="w-full flex items-end justify-center gap-1 h-full pb-1">
+                    <div className="w-3 bg-emerald-500 rounded-t" style={{ height: `${pass.ndvi * 100}%` }} />
+                    <div className="w-2.5 bg-blue-500 rounded-t" style={{ height: `${pass.ndmi * 100}%` }} />
                   </div>
-
-                  {/* Visual columns & indicator dots */}
-                  <div className="w-full flex items-end justify-center gap-1 sm:gap-2 h-full pb-2">
-                    {/* NDVI bar */}
-                    <div
-                      className={`w-3 sm:w-4 rounded-t-md transition-all ${
-                        isLive ? 'bg-emerald-500 animate-pulse shadow-md shadow-emerald-500/30' : 'bg-emerald-400/80 group-hover:bg-emerald-500'
-                      }`}
-                      style={{ height: `${pass.ndvi * 100}%` }}
-                    />
-                    {/* NDMI bar */}
-                    <div
-                      className={`w-2.5 sm:w-3 rounded-t-md transition-all ${
-                        isLive ? 'bg-blue-500 animate-pulse' : 'bg-blue-400/80 group-hover:bg-blue-500'
-                      }`}
-                      style={{ height: `${pass.ndmi * 100}%` }}
-                    />
-                    {/* EVI bar */}
-                    <div
-                      className="w-2 sm:w-2.5 bg-teal-300/80 rounded-t-md group-hover:bg-teal-400 transition-all hidden md:block"
-                      style={{ height: `${pass.evi * 100}%` }}
-                    />
-                  </div>
-
-                  <span className={`text-[10px] font-mono mt-2 truncate ${isLive ? 'font-bold text-emerald-800' : 'text-slate-500'}`}>
+                  <span className={`text-[10px] font-mono mt-1 ${idx === historicalPasses.length - 1 ? 'font-bold text-emerald-700' : 'text-slate-500'}`}>
                     {pass.date}
                   </span>
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
-        </div>
-
-        {/* Live Interpretation Footer */}
-        <div className="p-4 bg-emerald-50/60 rounded-2xl border border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="p-1 rounded bg-emerald-100 text-emerald-800">
-              <CheckCircle2 className="w-4 h-4" />
-            </span>
-            <span className="text-slate-700 font-medium">
-              <span className="font-bold text-emerald-950">Agronomic Telemetry Verdict:</span> Steady upward vegetative trajectory (+27.4% NDVI gain since emergence). Crop canopy is healthy with zero observable moisture stress.
-            </span>
-          </div>
-
-          <span className="text-[11px] font-mono text-emerald-800 font-bold bg-white px-3 py-1 rounded-lg border border-emerald-300 shrink-0 self-start sm:self-auto">
-            Confidence: 98.4%
-          </span>
-        </div>
+        )}
       </div>
     </div>
   );

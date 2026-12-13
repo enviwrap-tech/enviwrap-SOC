@@ -20,20 +20,29 @@ import {
   AllRemoteSensingIndices,
   calculateAllRemoteSensingIndices
 } from '@enviwrap/shared-types';
+import { FarmerLang, speakFarmerText } from '../services/farmerI18n.js';
 
 interface RemoteSensingIndicesViewProps {
   plotCode?: string;
   farmerName?: string;
   initialBands?: MultispectralBands;
   onOpenGroundComparison?: () => void;
+  language?: FarmerLang;
+  simpleMode?: boolean;
 }
 
 export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> = ({
-  plotCode = 'PLT-CBE-KIN-01',
+  plotCode = 'PLT-CBE-ANR-01',
   farmerName = 'Ramasamy Gounder',
   initialBands,
-  onOpenGroundComparison
+  onOpenGroundComparison,
+  language: externalLang,
+  simpleMode = false
 }) => {
+  const [internalLang, setInternalLang] = useState<FarmerLang>(externalLang || 'en');
+  const lang = externalLang || internalLang;
+  const isTa = lang === 'ta';
+  const [showTechnicalGrid, setShowTechnicalGrid] = useState<boolean>(!simpleMode);
   const [bands, setBands] = useState<MultispectralBands>(
     initialBands || {
       blue: 0.042,
@@ -164,72 +173,221 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
     }
   };
 
+  // Compute simple traffic-light health percentages for easy non-technical reading
+  const greenScore = Math.min(100, Math.max(10, Math.round(indices.ndvi.value * 115)));
+  const waterOk = indices.ndmi.value >= 0.2 && indices.cwsi.value <= 0.35;
+  const leafFoodOk = indices.ndre.value >= 0.36;
+
+  const cropHealthStatus =
+    greenScore >= 65
+      ? {
+          badge: isTa ? 'நல்லது (பச்சை)' : 'GOOD (GREEN)',
+          bg: 'bg-emerald-50 border-emerald-300',
+          dot: 'bg-green-500',
+          text: isTa ? 'உங்கள் பயிர் நன்றாகவும் அடர்த்தியாகவும் வளர்கிறது.' : 'Your crop is healthy, thick, and growing strongly.'
+        }
+      : greenScore >= 45
+      ? {
+          badge: isTa ? 'குறைவு (ஆரஞ்சு)' : 'MODERATE (ORANGE)',
+          bg: 'bg-orange-50 border-orange-300',
+          dot: 'bg-orange-500',
+          text: isTa ? 'சில இடங்களில் வளர்ச்சி குறைவு — தண்ணீர் & உரம் கவனிக்கவும்.' : 'Growth is slightly uneven in some areas — check water and manure.'
+        }
+      : {
+          badge: isTa ? 'மிகக் குறைவு (சிவப்பு)' : 'POOR (RED)',
+          bg: 'bg-red-50 border-red-300',
+          dot: 'bg-red-500',
+          text: isTa ? 'அவசர கவனம் தேவை! வயலை நேரடியாக பார்க்கவும்.' : 'Needs urgent attention! Check stress patches in your field.'
+        };
+
+  const voiceText = isTa
+    ? `${plotCode} நிலத்தின் பயிர் நிலை: ${cropHealthStatus.badge}. ${cropHealthStatus.text} தண்ணீர் நிலை: ${
+        waterOk ? 'போதுமான ஈரப்பதம் உள்ளது.' : 'இன்று தண்ணீர் பாய்ச்சவும்.'
+      } உரம் நிலை: ${leafFoodOk ? 'இலை சத்து நன்றாக உள்ளது.' : 'இயற்கை உரம் அல்லது யூரியா தேவை.'}`
+    : `Farm ${plotCode} health is ${cropHealthStatus.badge}. ${cropHealthStatus.text} Water check: ${
+        waterOk ? 'Soil has enough water.' : 'Please irrigate your field today.'
+      } Fertilizer check: ${leafFoodOk ? 'Leaves have enough nutrition.' : 'Apply nitrogen fertilizer or compost.'}`;
+
   return (
-    <div className="space-y-6">
-      {/* Title & Banner Header */}
-      <div className="bg-gradient-to-r from-emerald-50 via-white to-sky-50 text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xs border border-emerald-200/80 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-200/25 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
+    <div className="space-y-5">
+      {/* FARMER-FRIENDLY HEADER WITH TAMIL & VOICE CONTROLS */}
+      <div className="bg-gradient-to-r from-emerald-50 via-white to-sky-50 text-slate-900 rounded-3xl p-5 sm:p-7 shadow-xs border border-emerald-200/80 space-y-5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <span className="p-1.5 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200">
                 <Satellite className="w-5 h-5 text-emerald-700" />
               </span>
-              <span className="text-xs font-mono tracking-widest text-emerald-800 uppercase font-bold">
-                Copernicus Sentinel-2 • 10m Multispectral Constellation
+              <span className="text-xs font-extrabold tracking-wide text-emerald-800 uppercase">
+                {isTa ? 'பயிர் & மண் எளிய ஆரோக்கிய அறிக்கை' : 'Easy Crop & Field Health Guide'} &bull; {plotCode}
               </span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              Agricultural Remote Sensing Indices
+            <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+              {isTa ? 'உங்கள் வயலின் இன்றைய பயிர் நிலை' : 'Today’s Simple Crop Health Check'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-              Monitoring vegetation density, chlorophyll nutrition, canopy moisture, and drought thermal regulation across 14 accredited satellite indicators for parcel <span className="text-emerald-700 font-bold font-mono">{plotCode}</span> ({farmerName}).
+              {isTa
+                ? `${farmerName} அவர்களின் ${plotCode} நிலத்திற்கு செயற்கைக்கோள் காட்டும் எளிய நிலை (பச்சை = நல்ல மகசூல், ஆரஞ்சு = கவனம், சிவப்பு = குறைவு).`
+                : `Easy traffic-light check for ${farmerName}'s parcel (${plotCode}): Green = Good yield, Orange = Low yield, Red = Needs urgent care.`}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {!externalLang && (
+              <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 text-xs font-bold shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setInternalLang('en')}
+                  className={`px-3 py-1.5 rounded-lg cursor-pointer ${!isTa ? 'bg-emerald-600 text-white' : 'text-slate-600'}`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInternalLang('ta')}
+                  className={`px-3 py-1.5 rounded-lg cursor-pointer ${isTa ? 'bg-emerald-600 text-white' : 'text-slate-600'}`}
+                >
+                  தமிழ்
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => speakFarmerText(voiceText, lang)}
+              className="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 hover:bg-amber-600 text-white flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            >
+              <span>🔊 {isTa ? 'குரலில் கேட்க' : 'Listen Voice'}</span>
+            </button>
+
             {onOpenGroundComparison && (
               <button
                 onClick={onOpenGroundComparison}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm transition-all cursor-pointer font-sans"
+                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
               >
-                <span>Compare with Ground Truth</span>
+                <span>{isTa ? 'மண் & செயற்கைக்கோள் ஒப்பீடு' : 'Check Ground Match'}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             )}
           </div>
         </div>
 
-        {/* Field Scenario Condition Filters */}
-        <div className="relative z-10 mt-6 pt-5 border-t border-emerald-100 flex flex-wrap items-center gap-2.5 text-xs">
-          <span className="text-slate-500 text-[11px] font-semibold">Canopy Benchmark Profiles:</span>
+        {/* 3 BIG PICTURE-FIRST TRAFFIC LIGHT CARDS */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          {/* Card 1: Crop Greenness */}
+          <div className={`p-5 rounded-2xl border-2 ${cropHealthStatus.bg} space-y-2.5 shadow-2xs`}>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-black text-slate-900">
+                🌱 {isTa ? '1. பயிர் வளர்ச்சி' : '1. Crop Growth'}
+              </span>
+              <span className={`w-4 h-4 rounded-full ${cropHealthStatus.dot} ring-4 ring-white shadow-xs`} />
+            </div>
+            <div className="text-2xl font-black text-slate-900">{cropHealthStatus.badge}</div>
+            <div className="w-full h-3 bg-white/80 rounded-full overflow-hidden border border-slate-200">
+              <div className={`h-full ${cropHealthStatus.dot}`} style={{ width: `${greenScore}%` }} />
+            </div>
+            <p className="text-xs font-semibold text-slate-700 leading-snug">{cropHealthStatus.text}</p>
+          </div>
+
+          {/* Card 2: Water / Irrigation Need */}
+          <div className={`p-5 rounded-2xl border-2 space-y-2.5 shadow-2xs ${waterOk ? 'bg-sky-50 border-sky-300' : 'bg-orange-50 border-orange-300'}`}>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-black text-slate-900">
+                💧 {isTa ? '2. தண்ணீர் தேவையா?' : '2. Need Water?'}
+              </span>
+              <span className={`w-4 h-4 rounded-full ${waterOk ? 'bg-sky-500' : 'bg-orange-500'} ring-4 ring-white shadow-xs`} />
+            </div>
+            <div className="text-2xl font-black text-slate-900">
+              {waterOk
+                ? isTa ? 'ஈரப்பதம் போதும்' : 'WATER IS ENOUGH'
+                : isTa ? 'தண்ணீர் பாய்ச்சவும்' : 'GIVE WATER TODAY'}
+            </div>
+            <div className="text-xs font-bold text-slate-600">
+              {isTa ? `இலை வெப்பம்: ${bands.canopyTempC || 30.2}°C` : `Leaf Temp: ${bands.canopyTempC || 30.2}°C`}
+            </div>
+            <p className="text-xs font-semibold text-slate-700 leading-snug">
+              {waterOk
+                ? isTa ? 'இன்று பாசனம் தேவையில்லை. செடிகள் குளிர்ச்சியாக உள்ளன.' : 'No watering needed today. Plants are cool and hydrated.'
+                : isTa ? 'வயலில் வறட்சி தெரிகிறது — காலை அல்லது மாலையில் நீர் பாய்ச்சவும்.' : 'Soil drying detected — irrigate gently this morning or evening.'}
+            </p>
+          </div>
+
+          {/* Card 3: Nutrition / Urea */}
+          <div className={`p-5 rounded-2xl border-2 space-y-2.5 shadow-2xs ${leafFoodOk ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300'}`}>
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-black text-slate-900">
+                🌿 {isTa ? '3. உரம் / சத்து தேவையா?' : '3. Need Fertilizer?'}
+              </span>
+              <span className={`w-4 h-4 rounded-full ${leafFoodOk ? 'bg-green-500' : 'bg-amber-500'} ring-4 ring-white shadow-xs`} />
+            </div>
+            <div className="text-2xl font-black text-slate-900">
+              {leafFoodOk
+                ? isTa ? 'சத்து நன்றாக உள்ளது' : 'LEAVES HEALTHY'
+                : isTa ? 'உரம் / தொழுவுரம் தேவை' : 'ADD MANURE / UREA'}
+            </div>
+            <div className="text-xs font-bold text-slate-600">
+              {isTa ? 'இலை பச்சையம் (குளோரோபில்)' : 'Leaf Green Nutrition Status'}
+            </div>
+            <p className="text-xs font-semibold text-slate-700 leading-snug">
+              {leafFoodOk
+                ? isTa ? 'இலைகள் நல்ல பச்சை நிறத்தில் உள்ளன. கூடுதல் உரம் தேவையில்லை.' : 'Leaves are deep green. No extra chemical urea needed now.'
+                : isTa ? 'இலை வெளிறி தெரிகிறது — நீம் கோட்டட் யூரியா அல்லது ஜீவாமிர்தம் இடவும்.' : 'Leaves appear pale — apply Neem-coated Urea or Bio-fertilizer.'}
+            </p>
+          </div>
+        </div>
+
+        {/* Field Condition Scenario Quick Checks */}
+        <div className="pt-4 border-t border-emerald-100 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-slate-500 text-[11px] font-semibold">
+              {isTa ? 'பயிர் நிலை மாதிரிகள்:' : 'Test Field Scenarios:'}
+            </span>
+            <button
+              onClick={() => applyPreset('HEALTHY')}
+              className="px-3 py-1 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-900 border border-emerald-200 text-[11px] font-bold cursor-pointer"
+            >
+              🟢 {isTa ? 'நல்ல வளர்ச்சி' : 'Healthy Crop'}
+            </button>
+            <button
+              onClick={() => applyPreset('WATER_STRESSED')}
+              className="px-3 py-1 rounded-lg bg-orange-100/80 hover:bg-orange-200/80 text-orange-900 border border-orange-200 text-[11px] font-bold cursor-pointer"
+            >
+              🟠 {isTa ? 'தண்ணீர் குறைவு' : 'Dry / Needs Water'}
+            </button>
+            <button
+              onClick={() => applyPreset('NITROGEN_DEFICIENT')}
+              className="px-3 py-1 rounded-lg bg-red-100/80 hover:bg-red-200/80 text-red-900 border border-red-200 text-[11px] font-bold cursor-pointer"
+            >
+              🔴 {isTa ? 'உரம் / சத்து குறைவு' : 'Weak / Poor Leaves'}
+            </button>
+          </div>
+
           <button
-            onClick={() => applyPreset('HEALTHY')}
-            className="px-3 py-1 rounded-lg bg-emerald-100/80 hover:bg-emerald-200/80 text-emerald-900 border border-emerald-200 text-[11px] font-semibold transition-colors cursor-pointer"
+            type="button"
+            onClick={() => setShowTechnicalGrid(v => !v)}
+            className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
           >
-            ✓ Healthy &amp; Irrigated Canopy
-          </button>
-          <button
-            onClick={() => applyPreset('WATER_STRESSED')}
-            className="px-3 py-1 rounded-lg bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 border border-amber-200 text-[11px] font-semibold transition-colors cursor-pointer"
-          >
-            ⚠ Moisture Deficit / Thermal Stress
-          </button>
-          <button
-            onClick={() => applyPreset('NITROGEN_DEFICIENT')}
-            className="px-3 py-1 rounded-lg bg-purple-100/80 hover:bg-purple-200/80 text-purple-900 border border-purple-200 text-[11px] font-semibold transition-colors cursor-pointer"
-          >
-            ⚡ Nitrogen Chlorosis Watch
-          </button>
-          <button
-            onClick={resetBands}
-            className="px-3 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-semibold flex items-center gap-1 transition-colors ml-auto cursor-pointer"
-          >
-            <RefreshCw className="w-3 h-3" />
-            <span>Reset Active Telemetry</span>
+            <Sliders className="w-3.5 h-3.5 text-emerald-400" />
+            <span>
+              {showTechnicalGrid
+                ? isTa ? 'விஞ்ஞான எண்களை மறைக்க' : 'Hide 14 Scientific Numbers'
+                : isTa ? '14 செயற்கைக்கோள் எண்களைப் பார்க்க (அதிகாரிகளுக்கு)' : 'Show 14 Scientific Indices (For Officers)'}
+            </span>
           </button>
         </div>
+      </div>
+
+      {/* ADVANCED SCIENTIFIC VIEW (Hidden by default for Farmers, 1-click expandable) */}
+      {showTechnicalGrid && (
+      <div className="space-y-4">
+      <div className="flex justify-end">
+        <button
+          onClick={resetBands}
+          className="px-3 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+        >
+          <RefreshCw className="w-3 h-3" />
+          <span>Reset Active Telemetry</span>
+        </button>
       </div>
 
       {/* Multispectral Band Reflectance Controls (Expandable) */}
@@ -476,6 +634,8 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
           );
         })}
       </div>
+      </div>
+      )}
     </div>
   );
 };

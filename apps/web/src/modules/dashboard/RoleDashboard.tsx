@@ -1,6 +1,7 @@
-import React from 'react';
-import { Farmer, Plot, SocSample, UserRole } from '@enviwrap/shared-types';
+import React, { useState } from 'react';
+import { Farmer, Plot, SocSample, UserRole, computePlotVegetationZones } from '@enviwrap/shared-types';
 import { RolePermissions } from '../../services/permissions.js';
+import { PlotMap } from '../../components/gis/PlotMap.js';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -80,6 +81,33 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
   onSelectFarmer
 }) => {
   const role = currentUser.role;
+  const fallbackMapPlot: Plot = {
+    id: 'plt-annur-default-01',
+    farmId: 'farm-annur-default',
+    farmerId: 'frm-selvan',
+    farmerName: 'Selvan R. (Annur)',
+    plotCode: 'PLT-CBE-ANR-01',
+    areaHa: 1.45,
+    cropSeason: 'Kharif 2026',
+    currentCrop: 'Cotton (MCU-5)',
+    status: 'ACTIVE',
+    boundary: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [77.1410, 11.2380],
+          [77.1422, 11.2380],
+          [77.1422, 11.2390],
+          [77.1410, 11.2390],
+          [77.1410, 11.2380]
+        ]
+      ]
+    }
+  };
+  const mapPlots = plotsList.length > 0 ? plotsList : [fallbackMapPlot];
+  const [selectedMapPlotId, setSelectedMapPlotId] = useState<string>(mapPlots[0]?.id || '');
+  const activeMapPlot = mapPlots.find(p => p.id === selectedMapPlotId) || mapPlots[0];
+  const activeVegSummary = activeMapPlot ? computePlotVegetationZones(activeMapPlot, 5) : null;
 
   const monthlyData = overviewData?.monthlyTrends || [
     { month: 'Jun', baseline: 120, project: 110, reduction: 10 },
@@ -898,6 +926,97 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           </div>
         </div>
       )}
+
+      {/* Universal Satellite Plot Map & Vegetation Yield Differentiation (All Logins) */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+              <Satellite className="w-5 h-5 text-emerald-700" />
+              Interactive Plot Map & Vegetation Yield Differentiation
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Select any field below to inspect Sentinel-2 sub-parcel yield zoning across all programme plots
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+              Green = Higher Yield
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200">
+              <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+              Orange = Lower Yield
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+              Red = Very Poor Yield
+            </span>
+          </div>
+        </div>
+
+        {/* Plot Chooser Strip */}
+        <div className="flex flex-wrap items-center gap-2">
+          {mapPlots.map(plot => {
+            const isSelected = activeMapPlot?.id === plot.id;
+            return (
+              <button
+                key={plot.id}
+                type="button"
+                onClick={() => setSelectedMapPlotId(plot.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 ${
+                  isSelected
+                    ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-emerald-50 hover:border-emerald-300'
+                }`}
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>{plot.plotCode}</span>
+                <span className={isSelected ? 'text-emerald-100' : 'text-slate-400'}>
+                  ({plot.areaHa.toFixed(2)} Ha)
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {activeVegSummary && activeMapPlot && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div className="text-emerald-700 font-semibold">Higher Yield Area</div>
+              <div className="text-lg font-extrabold text-emerald-900 mt-0.5">
+                {activeVegSummary.highYieldPct}%
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-orange-50 border border-orange-200">
+              <div className="text-orange-700 font-semibold">Lower Yield Area</div>
+              <div className="text-lg font-extrabold text-orange-900 mt-0.5">
+                {activeVegSummary.lowYieldPct}%
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <div className="text-rose-700 font-semibold">Very Poor Yield</div>
+              <div className="text-lg font-extrabold text-rose-900 mt-0.5">
+                {activeVegSummary.poorYieldPct}%
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="text-slate-600 font-semibold">Mean NDVI / Crop</div>
+              <div className="text-sm font-extrabold text-slate-900 mt-0.5 truncate">
+                {activeVegSummary.meanNdvi.toFixed(2)} • {activeMapPlot.currentCrop || 'Active Plot'}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="h-[420px] rounded-xl overflow-hidden border border-slate-200">
+          <PlotMap
+            plots={mapPlots}
+            selectedPlotId={activeMapPlot?.id || null}
+            onSelectPlot={plot => setSelectedMapPlotId(plot.id)}
+          />
+        </div>
+      </div>
     </div>
   );
 };

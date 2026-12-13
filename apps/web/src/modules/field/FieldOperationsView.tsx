@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Farmer, Plot, ActivityRecord, SocSample, LandTestReport } from '@enviwrap/shared-types';
+import { Farmer, Plot, ActivityRecord, SocSample, LandTestReport, computePlotVegetationZones } from '@enviwrap/shared-types';
 import { RolePermissions } from '../../services/permissions.js';
 import { FieldOfficerFarmerDetailView } from '../../components/FieldOfficerFarmerDetailView.js';
+import { PlotMap } from '../../components/gis/PlotMap.js';
 import {
   Users,
   MapPin,
@@ -57,8 +58,12 @@ export const FieldOperationsView: React.FC<FieldOperationsViewProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'FARMERS' | 'PLOTS' | 'PRACTICES'>('FARMERS');
   const [internalSelectedFarmerId, setInternalSelectedFarmerId] = useState<string | null>(null);
+  const [mapSelectedPlotId, setMapSelectedPlotId] = useState<string | null>(plots[0]?.id || null);
   const [isOfflineMode, setIsOfflineMode] = useState(false);
   const [offlineQueueCount, setOfflineQueueCount] = useState(0);
+
+  const activeMapPlot = plots.find(p => p.id === mapSelectedPlotId) || plots[0] || null;
+  const activeMapSummary = activeMapPlot ? computePlotVegetationZones(activeMapPlot, 5) : null;
 
   const activeFarmerId = selectedFarmerIdProp || internalSelectedFarmerId;
   const selectedFarmer = farmers.find(f => f.id === activeFarmerId);
@@ -307,43 +312,86 @@ export const FieldOperationsView: React.FC<FieldOperationsViewProps> = ({
 
       {/* Plots Register */}
       {activeTab === 'PLOTS' && (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-          <div className="px-5 py-4 border-b border-slate-200 font-bold text-slate-900 text-sm flex items-center justify-between">
-            <span>Digitized Agricultural Plots</span>
-            <span className="text-xs text-slate-500">PostGIS Coordinates (EPSG:4326)</span>
-          </div>
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
-              <tr>
-                <th className="px-5 py-3">Plot Code</th>
-                <th className="px-5 py-3">Farmer</th>
-                <th className="px-5 py-3">Season</th>
-                <th className="px-5 py-3">Current Crop</th>
-                <th className="px-5 py-3">Area (Ha)</th>
-                <th className="px-5 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
-              {plots.map(p => (
-                <tr
-                  key={p.id}
-                  onClick={() => onSelectPlot && onSelectPlot(p)}
-                  className="hover:bg-slate-50 cursor-pointer"
-                >
-                  <td className="px-5 py-3.5 font-mono font-bold text-slate-900">{p.plotCode}</td>
-                  <td className="px-5 py-3.5">{p.farmerName}</td>
-                  <td className="px-5 py-3.5">{p.cropSeason}</td>
-                  <td className="px-5 py-3.5 font-semibold text-emerald-800">{p.currentCrop}</td>
-                  <td className="px-5 py-3.5 font-bold">{p.areaHa.toFixed(2)} Ha</td>
-                  <td className="px-5 py-3.5">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                      {p.status}
+        <div className="space-y-4">
+          {plots.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-emerald-700" />
+                    Plot Vegetation Yield Differentiation Map
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Click any plot on the map or table row below to inspect Green (Higher Yield), Orange (Lower Yield), and Red (Very Poor Yield) zones
+                  </p>
+                </div>
+                {activeMapSummary && activeMapPlot && (
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      Green: {activeMapSummary.highYieldPct}%
                     </span>
-                  </td>
+                    <span className="px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200">
+                      Orange: {activeMapSummary.lowYieldPct}%
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+                      Red: {activeMapSummary.poorYieldPct}%
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div className="h-[380px] rounded-xl overflow-hidden border border-slate-200">
+                <PlotMap
+                  plots={plots}
+                  selectedPlotId={activeMapPlot?.id || null}
+                  onSelectPlot={plot => setMapSelectedPlotId(plot.id)}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            <div className="px-5 py-4 border-b border-slate-200 font-bold text-slate-900 text-sm flex items-center justify-between">
+              <span>Digitized Agricultural Plots</span>
+              <span className="text-xs text-slate-500">PostGIS Coordinates (EPSG:4326)</span>
+            </div>
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+                <tr>
+                  <th className="px-5 py-3">Plot Code</th>
+                  <th className="px-5 py-3">Farmer</th>
+                  <th className="px-5 py-3">Season</th>
+                  <th className="px-5 py-3">Current Crop</th>
+                  <th className="px-5 py-3">Area (Ha)</th>
+                  <th className="px-5 py-3">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                {plots.map(p => (
+                  <tr
+                    key={p.id}
+                    onClick={() => {
+                      setMapSelectedPlotId(p.id);
+                      if (onSelectPlot) onSelectPlot(p);
+                    }}
+                    className={`hover:bg-slate-50 cursor-pointer ${
+                      activeMapPlot?.id === p.id ? 'bg-emerald-50/50' : ''
+                    }`}
+                  >
+                    <td className="px-5 py-3.5 font-mono font-bold text-slate-900">{p.plotCode}</td>
+                    <td className="px-5 py-3.5">{p.farmerName}</td>
+                    <td className="px-5 py-3.5">{p.cropSeason}</td>
+                    <td className="px-5 py-3.5 font-semibold text-emerald-800">{p.currentCrop}</td>
+                    <td className="px-5 py-3.5 font-bold">{p.areaHa.toFixed(2)} Ha</td>
+                    <td className="px-5 py-3.5">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                        {p.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
