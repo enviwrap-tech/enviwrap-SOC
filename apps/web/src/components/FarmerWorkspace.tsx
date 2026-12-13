@@ -321,8 +321,8 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
       });
       showToast(
         isTa
-          ? `${selectedPlot.plotCode} நிலத்தின் வரைபடம், 14 குறியீடுகள் & ஆலோசனை PDF பதிவிறக்கப்பட்டது!`
-          : `Downloaded Map, 14 Indices & Advisory PDF for ${selectedPlot.plotCode}!`
+          ? `${selectedPlot.plotCode} நிலத்தின் 14 குறியீடுகள் & 14 வரைபடப் பக்க PDF பதிவிறக்கப்பட்டது!`
+          : `Downloaded 14-Page Map & Indices Report PDF for ${selectedPlot.plotCode}!`
       );
     } catch (err) {
       console.error('Failed to generate Farmer PDF:', err);

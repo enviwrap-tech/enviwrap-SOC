@@ -21,27 +21,164 @@ export interface FarmerSatelliteReportInput {
   carbonAccrualTco2e?: number;
 }
 
-const INDEX_SHORT_PURPOSE: Record<RemoteSensingMapLayerKey, { formula: string; note: string }> = {
-  ndvi: { formula: '(NIR - Red)/(NIR + Red)', note: 'Canopy vigor & crop growth density' },
-  evi: { formula: '2.5*(NIR - Red)/denom', note: 'High biomass canopy structure' },
-  savi: { formula: '(1+L)*(NIR - Red)/(NIR+Red+L)', note: 'Growth over exposed soil background' },
-  msavi: { formula: 'Modified SAVI', note: 'Early-stage crop emergence uniformity' },
-  gndvi: { formula: '(NIR - Green)/(NIR + Green)', note: 'Chlorophyll density & photosynthetic rate' },
-  ndre: { formula: '(NIR - RE1)/(NIR + RE1)', note: 'Mid/late-stage crop nitrogen reserve' },
-  ciGreen: { formula: '(NIR / Green) - 1', note: 'Total leaf chlorophyll content' },
-  ciRedEdge: { formula: '(NIR / RE1) - 1', note: 'Early nitrogen chlorosis indicator' },
-  mtci: { formula: '(RE2 - RE1)/(RE1 - Red)', note: 'Upper canopy chlorophyll nutrition' },
-  mcari: { formula: 'Modified CARI', note: 'Leaf pigment absorption sensitivity' },
-  ndmi: { formula: '(NIR - SWIR1)/(NIR + SWIR1)', note: 'Root-zone & leaf water hydration' },
-  msi: { formula: 'SWIR1 / NIR', note: 'Water deficit stress indicator (lower is better)' },
-  cwsi: { formula: '(Tc - Twet)/(Tdry - Twet)', note: 'Thermal drought & irrigation urgency' },
-  vhi: { formula: '0.5*VCI + 0.5*TCI', note: 'Combined drought & overall crop health' }
+const INDEX_DETAILS: Record<
+  RemoteSensingMapLayerKey,
+  {
+    categoryLabel: string;
+    formula: string;
+    optimalRange: string;
+    purpose: string;
+    optimalAdvice: string;
+    careAdvice: string;
+  }
+> = {
+  ndvi: {
+    categoryLabel: 'Vegetation & Canopy Vigor',
+    formula: '(NIR - Red) / (NIR + Red)',
+    optimalRange: '> 0.55',
+    purpose: 'Measures overall photosynthetic biomass density and crop canopy vigor across the field.',
+    optimalAdvice:
+      'Canopy growth is vigorous. Maintain current drip schedule and mulch crop residue between rows.',
+    careAdvice:
+      'Sparse canopy patches detected in Orange/Red zones. Check topsoil moisture and apply composted manure.'
+  },
+  evi: {
+    categoryLabel: 'Dense Biomass Structure',
+    formula: '2.5 * (NIR - Red) / (NIR + 6*Red - 7.5*Blue + 1)',
+    optimalRange: '> 0.45',
+    purpose: 'Enhances high-biomass sensitivity while correcting atmospheric aerosol and soil brightness effects.',
+    optimalAdvice:
+      'High biomass accumulation sustained without saturation. Keep pest scouting active in dense stands.',
+    careAdvice:
+      'Lower canopy density in stressed zones. Inspect root aeration and supplement with vermicompost wash.'
+  },
+  savi: {
+    categoryLabel: 'Soil-Adjusted Vegetation Cover',
+    formula: '((NIR - Red) / (NIR + Red + L)) * (1 + L), L = 0.5',
+    optimalRange: '> 0.45',
+    purpose: 'Minimizes bare red/black soil reflectance interference during early and medium crop stages.',
+    optimalAdvice:
+      'Strong ground cover above exposed soil. Weed competition is suppressed; continue mulching.',
+    careAdvice:
+      'High bare-soil exposure detected in weak cells. Cover inter-rows with paddy straw or crop residue mulch.'
+  },
+  msavi: {
+    categoryLabel: 'Early Emergence Uniformity',
+    formula: '(2*NIR + 1 - sqrt((2*NIR + 1)^2 - 8*(NIR - Red))) / 2',
+    optimalRange: '> 0.50',
+    purpose: 'Auto-adjusts the soil correction factor to monitor seed germination and seedling stand uniformity.',
+    optimalAdvice:
+      'Uniform crop establishment across the parcel. Maintain light irrigation to protect tender feeder roots.',
+    careAdvice:
+      'Uneven germination or bare pockets observed. Perform gap-filling and check soil crusting in Red cells.'
+  },
+  gndvi: {
+    categoryLabel: 'Green-Band Chlorophyll Vigor',
+    formula: '(NIR - Green) / (NIR + Green)',
+    optimalRange: '> 0.52',
+    purpose: 'Sensitive to total leaf chlorophyll concentration using green reflectance instead of red band saturation.',
+    optimalAdvice:
+      'Healthy green-band photosynthetic activity. Avoid excessive nitrogen top-dressing to prevent lodging.',
+    careAdvice:
+      'Paling green leaf tone noticed in stressed patches. Apply foliar seaweed/humic extract or basal organic N.'
+  },
+  ndre: {
+    categoryLabel: 'Red-Edge Nitrogen Reserve',
+    formula: '(NIR - RedEdge1) / (NIR + RedEdge1)',
+    optimalRange: '> 0.38',
+    purpose: 'Penetrates upper leaves to measure mid- and late-season crop nitrogen reserves via Red-Edge Band 5.',
+    optimalAdvice:
+      'Nitrogen reserve is adequate for grain/boll filling. Continue split neem-coated urea reduction plan.',
+    careAdvice:
+      'Nitrogen deficit indicated in Orange/Red cells. Target spot-application of enriched FYM or 1% urea spray.'
+  },
+  ciGreen: {
+    categoryLabel: 'Leaf Chlorophyll Concentration',
+    formula: '(NIR / Green) - 1',
+    optimalRange: '> 2.50',
+    purpose: 'Directly scales linearly with total chlorophyll content per unit leaf area in green canopies.',
+    optimalAdvice:
+      'Rich chlorophyll density supporting high carbon fixation. Keep rhizosphere moist for nutrient uptake.',
+    careAdvice:
+      'Chlorophyll depletion detected. Inspect feeder roots and apply micronutrient chelate (Fe/Zn/Mg) foliar feed.'
+  },
+  ciRedEdge: {
+    categoryLabel: 'Early Chlorosis Detector',
+    formula: '(NIR / RedEdge1) - 1',
+    optimalRange: '> 2.20',
+    purpose: 'Detects subtle red-edge inflection shifts caused by hidden nutrient hunger before visible yellowing.',
+    optimalAdvice:
+      'Nutrient uptake efficiency is high across the plot. Maintain current organic fertility schedule.',
+    careAdvice:
+      'Early nutrient stress flagged in weak pockets. Prioritize balanced NPK + bio-fertilizer drenching there.'
+  },
+  mtci: {
+    categoryLabel: 'Canopy Chlorophyll Nutrition',
+    formula: '(RedEdge2 - RedEdge1) / (RedEdge1 - Red)',
+    optimalRange: '> 2.40',
+    purpose: 'Tracks steep red-edge chlorophyll gradient across multi-layered crops cleanly.',
+    optimalAdvice:
+      'Strong chlorophyll gradient in upper and mid leaves. Crop is well buffered against vegetative decline.',
+    careAdvice:
+      'Flattening red-edge slope in stressed sub-zones. Review potassium and nitrogen availability in root zone.'
+  },
+  mcari: {
+    categoryLabel: 'Pigment Light Absorption',
+    formula: '[(RedEdge1 - Red) - 0.2*(RedEdge1 - Green)] * (RedEdge1 / Red)',
+    optimalRange: '> 0.40',
+    purpose: 'Isolates chlorophyll light-absorption depth independent of background leaf area index variations.',
+    optimalAdvice:
+      'Active photosynthetic pigment absorption. No leaf necrosis or micronutrient bleaching detected.',
+    careAdvice:
+      'Reduced pigment absorption in Red zones. Check for sucking pests, fungal spots, or iron chlorosis.'
+  },
+  ndmi: {
+    categoryLabel: 'Leaf & Root-Zone Hydration',
+    formula: '(NIR - SWIR1) / (NIR + SWIR1)',
+    optimalRange: '> 0.20',
+    purpose: 'Detects internal leaf water content using Short-Wave Infrared (SWIR1) water-absorption response.',
+    optimalAdvice:
+      'Plant tissues are turgid and well hydrated. Continue precision drip or AWD irrigation scheduling.',
+    careAdvice:
+      'Leaf water deficit emerging in Orange/Red cells. Irrigate in cool morning/evening hours and apply mulch.'
+  },
+  msi: {
+    categoryLabel: 'Canopy Water Stress (Lower = Better)',
+    formula: 'SWIR1 / NIR',
+    optimalRange: '< 0.90 (Low Stress)',
+    purpose: 'Inverse moisture stress metric: values rise sharply when leaves lose cellular water.',
+    optimalAdvice:
+      'Low moisture stress (< 0.90). Stomata remain open for active CO2 assimilation and growth.',
+    careAdvice:
+      'Elevated water stress (> 0.90) in stressed sectors. Check clogged drip emitters or compacted bund edges.'
+  },
+  cwsi: {
+    categoryLabel: 'Thermal Drought Stress (Lower = Better)',
+    formula: '(CanopyTemp - Twet) / (Tdry - Twet)',
+    optimalRange: '< 0.35 (Cool Canopy)',
+    purpose: 'Measures evaporative leaf cooling efficiency relative to wet and dry thermal baselines.',
+    optimalAdvice:
+      'Canopy transpiration cooling is healthy. Plants are not suffering midday thermal wilt.',
+    careAdvice:
+      'High leaf temperature stress detected. Schedule supplemental irrigation and maintain residue soil cover.'
+  },
+  vhi: {
+    categoryLabel: 'Combined Drought & Health Index',
+    formula: '0.5 * VCI + 0.5 * TCI',
+    optimalRange: '> 0.60',
+    purpose: 'Combines long-term vegetation condition (VCI) and thermal comfort (TCI) to score drought resilience.',
+    optimalAdvice:
+      'Favorable agro-climatic balance supporting reliable yield and sustained soil carbon buildup.',
+    careAdvice:
+      'Drought vulnerability detected in Red sectors. Retain soil moisture with zero-till mulching and biochar.'
+  }
 };
 
 function renderPlotMapGraphicDataUrl(
   plot: Plot,
   veg: PlotVegetationSummary,
-  activeLayer: PlotMapLayer
+  activeLayer: PlotMapLayer,
+  indexPosition?: number
 ): string | null {
   if (typeof document === 'undefined') return null;
 
@@ -226,8 +363,9 @@ function renderPlotMapGraphicDataUrl(
   ctx.font = 'bold 14px sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
+  const indexPrefix = typeof indexPosition === 'number' ? `[${indexPosition}/14] ` : '';
   const layerLabel = idxSummary
-    ? `ACTIVE LAYER: ${idxSummary.code} (${idxSummary.name}) | MEAN: ${idxSummary.meanValue}`
+    ? `${indexPrefix}LAYER: ${idxSummary.code} (${idxSummary.name}) | MEAN: ${idxSummary.meanValue}`
     : `ACTIVE LAYER: YIELD & VEGETATION DIFFERENTIATION | MEAN NDVI: ${veg.meanNdvi}`;
   ctx.fillText(`${plot.plotCode} (${plot.areaHa.toFixed(2)} Ha)   •   ${layerLabel}`, 30, 35);
 
@@ -278,9 +416,8 @@ function renderPlotMapGraphicDataUrl(
 }
 
 export function generateFarmerFieldSatellitePdf(input: FarmerSatelliteReportInput): jsPDF {
-  const { plot, farmerName, landReport, advisory, activeLayer = 'YIELD_ZONES', carbonAccrualTco2e = 18.42 } = input;
+  const { plot, farmerName, landReport, advisory, carbonAccrualTco2e = 18.42 } = input;
   const veg = computePlotVegetationZones(plot, 5);
-  const mapImage = renderPlotMapGraphicDataUrl(plot, veg, activeLayer);
 
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -291,8 +428,14 @@ export function generateFarmerFieldSatellitePdf(input: FarmerSatelliteReportInpu
   const pageWidth = 210;
   const pageHeight = 297;
   const today = new Date().toISOString().split('T')[0];
+  const totalPages = REMOTE_SENSING_MAP_KEYS.length; // Exactly 14 pages for 14 indices
+  const cad = plot.cadastral;
+  const acres = (plot.areaHa * 2.47105).toFixed(2);
+  const estIncomeInr = Math.round(carbonAccrualTco2e * 1200).toLocaleString('en-IN');
+  const soil = landReport?.soil;
+  const water = landReport?.waterIrrigation;
 
-  const drawPageFrame = (pageNum: number, totalPages: number) => {
+  const drawPageFrame = (pageNum: number, indexCode: string, indexTitle: string) => {
     doc.setDrawColor(15, 23, 42);
     doc.setLineWidth(1.0);
     doc.rect(8, 8, pageWidth - 16, pageHeight - 16);
@@ -301,225 +444,39 @@ export function generateFarmerFieldSatellitePdf(input: FarmerSatelliteReportInpu
     doc.setLineWidth(0.3);
     doc.rect(10, 10, pageWidth - 20, pageHeight - 20);
 
-    // Header bar
-    doc.setFillColor(6, 78, 59); // emerald-900
-    doc.rect(10, 10, pageWidth - 20, 21, 'F');
+    // Emerald Header Bar
+    doc.setFillColor(6, 78, 59);
+    doc.rect(10, 10, pageWidth - 20, 20, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13);
-    doc.text('ENVIWRAP FARMER FIELD, MAP & 14-INDEX SATELLITE REPORT', 15, 19);
+    doc.setFontSize(11.5);
+    doc.text(
+      `ENVIWRAP SATELLITE REPORT — INDEX ${pageNum} OF ${totalPages}: ${indexCode} (${indexTitle})`,
+      15,
+      18.2
+    );
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8.2);
     doc.setTextColor(167, 243, 208);
-    doc.text(`FARMER: ${farmerName}   |   PARCEL: ${plot.plotCode}   |   DATE: ${today}`, 15, 26);
+    doc.text(
+      `FARMER: ${farmerName}   |   PARCEL: ${plot.plotCode} (${plot.areaHa.toFixed(2)} Ha / ${acres} Ac)   |   DATE: ${today}`,
+      15,
+      25
+    );
 
-    // Footer bar
-    const fy = pageHeight - 16;
+    // Footer Bar
+    const fy = pageHeight - 14.5;
     doc.setDrawColor(203, 213, 225);
     doc.line(14, fy - 4, pageWidth - 14, fy - 4);
     doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
-    doc.text('ENVIWRAP Precision Agronomy & ISO 14064-2 Digital MRV System', 15, fy);
-    doc.text(`Page ${pageNum} of ${totalPages}`, pageWidth - 32, fy);
+    doc.text(`ENVIWRAP 14-Index Precision Agronomy & Digital MRV System (${plot.plotCode})`, 15, fy);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(15, 23, 42);
+    doc.text(`Page ${pageNum} of ${totalPages}`, pageWidth - 33, fy);
   };
 
-  // ======================== PAGE 1: PROFILE + MAP VIEW + SUGGESTIONS ========================
-  drawPageFrame(1, 2);
-
-  let y = 36;
-
-  // 1. Farmer & Plot Metadata Box
-  doc.setFillColor(248, 250, 252);
-  doc.rect(14, y, pageWidth - 28, 30, 'F');
-  doc.setDrawColor(226, 232, 240);
-  doc.rect(14, y, pageWidth - 28, 30, 'S');
-
-  doc.setTextColor(15, 23, 42);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.text('1. FARMER PARCEL & CADASTRAL SUMMARY', 18, y + 6);
-
-  const cad = plot.cadastral;
-  const acres = (plot.areaHa * 2.47105).toFixed(2);
-  const estIncomeInr = Math.round(carbonAccrualTco2e * 1200).toLocaleString('en-IN');
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(51, 65, 85);
-  doc.text(`Farmer Name: ${farmerName}`, 18, y + 12.5);
-  doc.text(`Plot Code: ${plot.plotCode}`, 86, y + 12.5);
-  doc.text(`Area: ${plot.areaHa.toFixed(2)} Ha (${acres} Acres)`, 142, y + 12.5);
-
-  doc.text(`Crop: ${plot.currentCrop || 'Cotton (MCU-5)'}`, 18, y + 18.5);
-  doc.text(`Season: ${plot.cropSeason || '2026 Kharif'}`, 86, y + 18.5);
-  doc.text(`Est. Yield: ${veg.estimatedYieldTha} t/ha`, 142, y + 18.5);
-
-  doc.text(`Patta / Survey: ${cad?.pattaNumber || 'Patta 1428'} / ${cad?.surveyNumber || 'SF 184/1A'}`, 18, y + 24.5);
-  doc.text(`Taluk / District: ${cad?.taluk || 'Annur'}, ${cad?.district || 'Coimbatore'}`, 86, y + 24.5);
-  doc.text(`Carbon Credit: ${carbonAccrualTco2e.toFixed(2)} tCO2e (INR ${estIncomeInr})`, 142, y + 24.5);
-
-  y += 35;
-
-  // 2. Embedded Map View Section
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.setTextColor(15, 23, 42);
-  doc.text('2. SATELLITE MAP VIEW & SUB-PARCEL LAND DIFFERENTIATION', 14, y + 4);
-  y += 7;
-
-  if (mapImage) {
-    doc.setDrawColor(148, 163, 184);
-    doc.rect(14, y, pageWidth - 28, 93, 'S');
-    doc.addImage(mapImage, 'PNG', 14.5, y + 0.5, pageWidth - 29, 92);
-    y += 97;
-  } else {
-    y += 10;
-  }
-
-  // 3. Yield / Health Traffic Light Strip
-  const boxW = (pageWidth - 36) / 3;
-  const cards = [
-    {
-      title: 'HIGHER YIELD (GREEN)',
-      pct: `${veg.highYieldPct}%`,
-      sub: 'Strong healthy crop growth',
-      bg: [236, 253, 245] as [number, number, number],
-      border: [16, 185, 129] as [number, number, number],
-      text: [6, 95, 70] as [number, number, number]
-    },
-    {
-      title: 'LOWER YIELD (ORANGE)',
-      pct: `${veg.lowYieldPct}%`,
-      sub: 'Check water / compost timing',
-      bg: [255, 247, 237] as [number, number, number],
-      border: [249, 115, 22] as [number, number, number],
-      text: [154, 52, 18] as [number, number, number]
-    },
-    {
-      title: 'VERY POOR (RED)',
-      pct: `${veg.poorYieldPct}%`,
-      sub: 'Priority field attention needed',
-      bg: [254, 242, 242] as [number, number, number],
-      border: [239, 68, 68] as [number, number, number],
-      text: [153, 27, 27] as [number, number, number]
-    }
-  ];
-
-  cards.forEach((c, idx) => {
-    const cx = 14 + idx * (boxW + 4);
-    doc.setFillColor(...c.bg);
-    doc.setDrawColor(...c.border);
-    doc.rect(cx, y, boxW, 19, 'FD');
-    doc.setTextColor(...c.text);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.text(c.title, cx + 3, y + 5.5);
-    doc.setFontSize(13);
-    doc.text(c.pct, cx + 3, y + 12.5);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.5);
-    doc.text(c.sub, cx + 22, y + 12.5);
-  });
-
-  y += 24;
-
-  // 4. Agronomic Suggestions & Recommendations Block
-  const sugH = pageHeight - y - 24;
-  doc.setFillColor(248, 250, 252);
-  doc.setDrawColor(203, 213, 225);
-  doc.rect(14, y, pageWidth - 28, sugH, 'FD');
-
-  doc.setTextColor(15, 23, 42);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.text('3. ACTIONABLE FARMER SUGGESTIONS & AGRONOMIC ADVISORY', 18, y + 6.5);
-
-  const waterOk = veg.meanNdmi >= 0.22;
-  const nitroOk = (veg.indexSummaries.ndre?.meanValue || 0.38) >= 0.36;
-
-  const suggestions: { heading: string; line: string }[] = [
-    {
-      heading: 'Overall Diagnosis:',
-      line:
-        advisory?.primaryDiagnosis ||
-        `${veg.highYieldPct}% parcel area is thriving; focus targeted care on the ${veg.poorYieldPct}% Red and ${veg.lowYieldPct}% Orange patches.`
-    },
-    {
-      heading: 'Water & Irrigation:',
-      line:
-        advisory?.irrigationSuggestions?.[0] ||
-        (waterOk
-          ? `Root moisture is stable (Mean NDMI ${veg.meanNdmi}). Maintain 3.5h drip irrigation cycle in early morning.`
-          : `Moisture deficit detected in stressed zones (Mean NDMI ${veg.meanNdmi}). Schedule morning/evening irrigation immediately.`)
-    },
-    {
-      heading: 'Fertilizer & Nutrients:',
-      line:
-        advisory?.fertilizerPrescriptions?.[0] ||
-        (nitroOk
-          ? 'Foliar chlorophyll and red-edge nitrogen levels are optimal. Continue Neem-coated urea reduction & compost mulching.'
-          : 'Chlorophyll reserve is low in stressed sub-zones. Apply organic vermicompost / foliar micronutrient spray on Orange & Red patches.')
-    },
-    {
-      heading: 'Soil & Carbon Credit Plan:',
-      line:
-        advisory?.soilHealthRecommendations?.[0] ||
-        'Incorporate 1.2 MT/ha crop residue mulch instead of open burning and maintain Alternate Wetting & Drying (AWD) to maximize carbon payout.'
-    },
-    {
-      heading: 'Carbon Benefit:',
-      line: `Eligible practices (${(advisory?.carbonCreditImpact?.suggestedPractices || ['AWD', 'Residue Mulching', 'Biochar']).join(', ')}) add +${advisory?.carbonCreditImpact?.potentialAdditionalityTco2e || 18.4} tCO2e.`
-    }
-  ];
-
-  let sy = y + 13;
-  suggestions.forEach(s => {
-    if (sy > pageHeight - 28) return;
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
-    doc.setTextColor(6, 95, 70);
-    doc.text(`• ${s.heading}`, 18, sy);
-
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(51, 65, 85);
-    const wrapped = doc.splitTextToSize(s.line, pageWidth - 68);
-    doc.text(wrapped, 56, sy);
-    sy += Math.max(6.5, wrapped.length * 4.2 + 2.5);
-  });
-
-  // ======================== PAGE 2: ALL 14 SATELLITE INDICES & SOIL/WATER AUDIT ========================
-  doc.addPage();
-  drawPageFrame(2, 2);
-
-  let y2 = 36;
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(15, 23, 42);
-  doc.text(`4. COMPLETE 14 SENTINEL-2 REMOTE SENSING INDICES — ${plot.plotCode}`, 14, y2 + 4);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(100, 116, 139);
-  doc.text('Real-time spatial parcel averages and zone distribution percentages across all 14 spectral indicators.', 14, y2 + 9);
-
-  y2 += 13;
-
-  // Table header
-  doc.setFillColor(15, 23, 42);
-  doc.rect(14, y2, pageWidth - 28, 8, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
-  doc.text('#', 16, y2 + 5.2);
-  doc.text('INDEX', 23, y2 + 5.2);
-  doc.text('VALUE', 50, y2 + 5.2);
-  doc.text('STATUS', 68, y2 + 5.2);
-  doc.text('ZONE SPLIT (G / O / R)', 90, y2 + 5.2);
-  doc.text('FORMULA & AGRONOMIC MEANING', 130, y2 + 5.2);
-
-  y2 += 8;
-
-  // Compute full metadata using baseline helper if needed
+  // Compute reference baseline interpretations for each index
   const baselineMeta = calculateAllRemoteSensingIndices({
     blue: 0.042,
     green: 0.078,
@@ -538,106 +495,218 @@ export function generateFarmerFieldSatellitePdf(input: FarmerSatelliteReportInpu
     tci: 0.68
   });
 
+  // Render 14 dedicated pages — 1 satellite index + its rendered map view per page
   REMOTE_SENSING_MAP_KEYS.forEach((key, idx) => {
+    const pageNum = idx + 1;
+    if (idx > 0) doc.addPage();
+
     const summary = veg.indexSummaries[key];
     const meta = baselineMeta[key];
-    const purpose = INDEX_SHORT_PURPOSE[key];
+    const detail = INDEX_DETAILS[key];
+    const indexMapImage = renderPlotMapGraphicDataUrl(plot, veg, key, pageNum);
 
-    const rowH = 10.5;
-    if (idx % 2 === 0) {
-      doc.setFillColor(248, 250, 252);
-    } else {
-      doc.setFillColor(255, 255, 255);
-    }
-    doc.rect(14, y2, pageWidth - 28, rowH, 'F');
-    doc.setDrawColor(226, 232, 240);
-    doc.line(14, y2 + rowH, pageWidth - 14, y2 + rowH);
+    drawPageFrame(pageNum, summary.code, summary.name);
 
-    // Status determination from parcel dominant zone
+    // Determine dominant status & colors
     let statusLabel = 'OPTIMAL';
-    let statusColor: [number, number, number] = [21, 128, 61];
+    let statusBg: [number, number, number] = [236, 253, 245];
+    let statusBorder: [number, number, number] = [16, 185, 129];
+    let statusText: [number, number, number] = [6, 95, 70];
     if (summary.stressedPct > summary.optimalPct) {
       statusLabel = 'STRESSED';
-      statusColor = [185, 28, 28];
+      statusBg = [254, 242, 242];
+      statusBorder = [239, 68, 68];
+      statusText = [185, 28, 28];
     } else if (summary.moderatePct > summary.optimalPct) {
       statusLabel = 'MODERATE';
-      statusColor = [194, 65, 12];
+      statusBg = [255, 247, 237];
+      statusBorder = [249, 115, 22];
+      statusText = [194, 65, 12];
     }
 
+    // Compute min & max across spatial zones for this index
+    const zoneVals = veg.zones.map(z => z.indices[key]?.value ?? summary.meanValue);
+    const minZoneVal = zoneVals.length > 0 ? Math.min(...zoneVals) : summary.meanValue;
+    const maxZoneVal = zoneVals.length > 0 ? Math.max(...zoneVals) : summary.meanValue;
+
+    // 1. Index Specification & Parcel Summary Card (y: 34..64)
+    let y = 34;
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(226, 232, 240);
+    doc.rect(14, y, pageWidth - 28, 30, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`${pageNum}. ${summary.code} — ${summary.name}`, 18, y + 6.5);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.2);
+    doc.setTextColor(51, 65, 85);
+    doc.text(`Category: ${detail.categoryLabel}   |   Optimal Target: ${detail.optimalRange}`, 18, y + 12.5);
+    doc.text(`Formula: ${detail.formula}`, 18, y + 18.2);
+    doc.text(
+      `Crop: ${plot.currentCrop || 'Cotton (MCU-5)'}   |   Sub-Zone Spread: ${minZoneVal} to ${maxZoneVal}   |   Patta/SF: ${cad?.pattaNumber || 'Patta 1428'} / ${cad?.surveyNumber || 'SF 184/1A'}`,
+      18,
+      y + 24.2
+    );
+
+    // Right-hand KPI Pill Box for this index
+    doc.setFillColor(...statusBg);
+    doc.setDrawColor(...statusBorder);
+    doc.rect(152, y + 3, 40, 24, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.2);
     doc.setTextColor(100, 116, 139);
+    doc.text('PARCEL MEAN', 172, y + 8, { align: 'center' });
+    doc.setFontSize(15);
+    doc.setTextColor(15, 23, 42);
+    doc.text(String(summary.meanValue), 172, y + 16, { align: 'center' });
+    doc.setFontSize(8);
+    doc.setTextColor(...statusText);
+    doc.text(statusLabel, 172, y + 23, { align: 'center' });
+
+    y += 34;
+
+    // 2. Embedded Spatial Map View Specifically for THIS Index (y: 68..170)
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(
+      `SPATIAL MAP VIEW — ${summary.code} PARCEL DIFFERENTIATION (${cad?.taluk || 'Annur'}, ${cad?.district || 'Coimbatore'})`,
+      14,
+      y + 4
+    );
+    y += 7;
+
+    if (indexMapImage) {
+      doc.setDrawColor(148, 163, 184);
+      doc.rect(14, y, pageWidth - 28, 94.5, 'S');
+      doc.addImage(indexMapImage, 'PNG', 14.5, y + 0.5, pageWidth - 29, 93.5);
+      y += 98.5;
+    } else {
+      y += 12;
+    }
+
+    // 3. 3-Card Traffic-Light Spatial Split for THIS Index (y: ~173.5..192.5)
+    const boxW = (pageWidth - 36) / 3;
+    const splitCards = [
+      {
+        title: 'OPTIMAL / HIGHER YIELD (GREEN)',
+        pct: `${summary.optimalPct}%`,
+        sub: 'Healthy zone performance',
+        bg: [236, 253, 245] as [number, number, number],
+        border: [16, 185, 129] as [number, number, number],
+        text: [6, 95, 70] as [number, number, number]
+      },
+      {
+        title: 'MODERATE / CARE (ORANGE)',
+        pct: `${summary.moderatePct}%`,
+        sub: 'Monitor inputs closely',
+        bg: [255, 247, 237] as [number, number, number],
+        border: [249, 115, 22] as [number, number, number],
+        text: [154, 52, 18] as [number, number, number]
+      },
+      {
+        title: 'STRESSED / POOR (RED)',
+        pct: `${summary.stressedPct}%`,
+        sub: 'Immediate field attention',
+        bg: [254, 242, 242] as [number, number, number],
+        border: [239, 68, 68] as [number, number, number],
+        text: [153, 27, 27] as [number, number, number]
+      }
+    ];
+
+    splitCards.forEach((c, cIdx) => {
+      const cx = 14 + cIdx * (boxW + 4);
+      doc.setFillColor(...c.bg);
+      doc.setDrawColor(...c.border);
+      doc.rect(cx, y, boxW, 18, 'FD');
+      doc.setTextColor(...c.text);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.4);
+      doc.text(c.title, cx + 3, y + 5.2);
+      doc.setFontSize(12.5);
+      doc.text(c.pct, cx + 3, y + 12.8);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.2);
+      doc.text(c.sub, cx + 21, y + 12.8);
+    });
+
+    y += 22;
+
+    // 4. Diagnostic Interpretation & Actionable Recommendations (y: ~195.5..251)
+    const diagBoxH = 54;
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.rect(14, y, pageWidth - 28, diagBoxH, 'FD');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`${summary.code} TECHNICAL DIAGNOSIS & RECOMMENDED FARM ACTION`, 18, y + 6.5);
+
+    const bullets: { label: string; text: string }[] = [
+      {
+        label: 'Spectral Purpose:',
+        text: detail.purpose
+      },
+      {
+        label: 'Parcel Observation:',
+        text: `${meta.interpretation}. Spatial split shows ${summary.optimalPct}% optimal, ${summary.moderatePct}% moderate, and ${summary.stressedPct}% stressed zones across ${veg.zones.length || 25} mapped sub-cells (Mean ${summary.meanValue}, Est. Yield ${veg.estimatedYieldTha} t/ha).`
+      },
+      {
+        label: 'Field Prescription:',
+        text:
+          idx === 0 && advisory?.primaryDiagnosis
+            ? `${statusLabel === 'OPTIMAL' ? detail.optimalAdvice : detail.careAdvice} Advisory Note: ${advisory.primaryDiagnosis}`
+            : statusLabel === 'OPTIMAL'
+            ? detail.optimalAdvice
+            : detail.careAdvice
+      }
+    ];
+
+    let by = y + 13.5;
+    bullets.forEach(b => {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.3);
+      doc.setTextColor(6, 95, 70);
+      doc.text(`- ${b.label}`, 18, by);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(51, 65, 85);
+      const wrapped = doc.splitTextToSize(b.text, pageWidth - 68);
+      doc.text(wrapped, 53, by);
+      by += Math.max(7.2, wrapped.length * 4.2 + 3.2);
+    });
+
+    y += diagBoxH + 4;
+
+    // 5. Ground Soil Lab, Irrigation & Carbon Verification Strip (y: ~253.5..274)
+    doc.setFillColor(255, 255, 255);
+    doc.setDrawColor(203, 213, 225);
+    doc.rect(14, y, pageWidth - 28, 19.5, 'FD');
+
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
-    doc.text(String(idx + 1), 16, y2 + 6.5);
-
     doc.setTextColor(15, 23, 42);
-    doc.text(summary.code, 23, y2 + 5);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(6.5);
-    doc.setTextColor(100, 116, 139);
-    doc.text(meta.category.replace('_', ' '), 23, y2 + 8.8);
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9);
-    doc.setTextColor(15, 23, 42);
-    doc.text(String(summary.meanValue), 50, y2 + 6.5);
-
-    doc.setFontSize(7.5);
-    doc.setTextColor(...statusColor);
-    doc.text(statusLabel, 68, y2 + 6.5);
+    doc.text('GROUND SOIL LAB, WATER & CARBON VERIFICATION', 18, y + 5.5);
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.5);
+    doc.setFontSize(7.8);
     doc.setTextColor(51, 65, 85);
-    doc.text(`${summary.optimalPct}%  /  ${summary.moderatePct}%  /  ${summary.stressedPct}%`, 90, y2 + 6.5);
-
-    doc.setFontSize(7.2);
-    doc.setTextColor(30, 41, 59);
-    doc.text(purpose.note, 130, y2 + 4.8);
-    doc.setFontSize(6.5);
-    doc.setTextColor(100, 116, 139);
-    doc.text(`Formula: ${purpose.formula}`, 130, y2 + 8.7);
-
-    y2 += rowH;
+    doc.text(
+      `Lab SOC: ${soil?.organicCarbonPct || 0.52}%   |   Bulk Density: ${soil?.bulkDensityGcm3 || 1.28} g/cm3   |   NPK: ${soil?.nitrogenKgHa || 220} / ${soil?.phosphorusKgHa || 28} / ${soil?.potassiumKgHa || 175} kg/ha   |   pH: ${soil?.ph || 7.4}`,
+      18,
+      y + 11.2
+    );
+    doc.text(
+      `Soil Moisture: ${soil?.soilMoisturePct || 24.5}%   |   Irrigation: ${water?.method || 'DRIP'} (${water?.source || 'BOREWELL'})   |   Carbon Credit: ${carbonAccrualTco2e.toFixed(2)} tCO2e (INR ${estIncomeInr})`,
+      18,
+      y + 16.5
+    );
   });
 
-  y2 += 8;
-
-  // Ground Soil & Hydrology Summary Box
-  doc.setFillColor(248, 250, 252);
-  doc.setDrawColor(203, 213, 225);
-  doc.rect(14, y2, pageWidth - 28, 42, 'FD');
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.setTextColor(15, 23, 42);
-  doc.text('5. GROUND SOIL LAB & WATER VERIFICATION', 18, y2 + 6.5);
-
-  const soil = landReport?.soil;
-  const water = landReport?.waterIrrigation;
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(51, 65, 85);
-
-  doc.text(`Available Nitrogen (N): ${soil?.nitrogenKgHa || 220} kg/ha`, 18, y2 + 14);
-  doc.text(`Available Phosphorus (P): ${soil?.phosphorusKgHa || 28} kg/ha`, 18, y2 + 20);
-  doc.text(`Available Potassium (K): ${soil?.potassiumKgHa || 175} kg/ha`, 18, y2 + 26);
-  doc.text(`Soil Organic Carbon (SOC): ${soil?.organicCarbonPct || 0.52}%  (BD: ${soil?.bulkDensityGcm3 || 1.28} g/cm3)`, 18, y2 + 32);
-
-  doc.text(`Soil pH / EC: ${soil?.ph || 7.4} / ${soil?.electricalConductivityDsM || 0.42} dS/m`, 112, y2 + 14);
-  doc.text(`Soil Moisture: ${soil?.soilMoisturePct || 24.5}% (${(soil?.soilTexture || 'CLAY_LOAM').replace('_', ' ')})`, 112, y2 + 20);
-  doc.text(`Irrigation: ${water?.method || 'DRIP'} (${water?.source || 'BOREWELL'}, Depth ${water?.waterTableDepthM || 32.5}m)`, 112, y2 + 26);
-  doc.text(`Lab Officer: ${landReport?.labOrOfficerName || 'ICAR-TNAU & FPO Field Desk'}`, 112, y2 + 32);
-
-  doc.setFont('helvetica', 'italic');
-  doc.setFontSize(7.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text(
-    'Generated directly from Farmer Portal using Sentinel-2 L2A reflectance bands, GPS boundary zones, and laboratory SOC test data.',
-    18,
-    y2 + 39
-  );
-
-  doc.save(`ENVIWRAP_Farmer_Report_${plot.plotCode}_${today}.pdf`);
+  doc.save(`ENVIWRAP_14_Indices_Map_Report_${plot.plotCode}_${today}.pdf`);
   return doc;
 }

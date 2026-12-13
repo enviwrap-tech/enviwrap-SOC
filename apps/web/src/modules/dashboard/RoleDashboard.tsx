@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Farmer, Plot, SocSample, UserRole, computePlotVegetationZones } from '@enviwrap/shared-types';
 import { RolePermissions } from '../../services/permissions.js';
 import { PlotMap } from '../../components/gis/PlotMap.js';
+import { generateFarmerFieldSatellitePdf } from '../../services/farmerSatellitePdfGenerator.js';
 import { useAppLanguage, ROLE_TITLE_TA } from '../../services/farmerI18n.js';
 import {
   ShieldCheck,
@@ -923,18 +924,35 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
 
       {/* Universal Satellite Plot Map & Vegetation Yield Differentiation (All Logins) */}
       <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5">
-        <div>
-          <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-            <Satellite className="w-5 h-5 text-emerald-700" />
-            {isTa
-              ? 'செயற்கைக்கோள் நில வரைபடம் & 14 குறியீடுகள்'
-              : 'Interactive Plot Map & 14 Satellite Index Layers'}
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            {isTa
-              ? 'கீழே உள்ள நிலத்தை தேர்வு செய்து, வலது பக்கத்தில் உள்ள 14 குறியீடுகளில் ஒன்றை கிளிக் செய்து பார்க்கலாம்'
-              : 'Select any field below and choose from the 14 index layers on the right side panel to differentiate land performance.'}
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
+              <Satellite className="w-5 h-5 text-emerald-700" />
+              {isTa
+                ? 'செயற்கைக்கோள் நில வரைபடம் & 14 குறியீடுகள்'
+                : 'Interactive Plot Map & 14 Satellite Index Layers'}
+            </h3>
+            <p className="text-xs text-slate-500 mt-1">
+              {isTa
+                ? 'கீழே உள்ள நிலத்தை தேர்வு செய்து, வலது பக்கத்தில் உள்ள 14 குறியீடுகளில் ஒன்றை கிளிக் செய்து பார்க்கலாம்'
+                : 'Select any field below and choose from the 14 index layers on the right side panel to differentiate land performance.'}
+            </p>
+          </div>
+          {activeMapPlot && (
+            <button
+              type="button"
+              onClick={() =>
+                generateFarmerFieldSatellitePdf({
+                  farmerName: activeMapPlot.farmerName || `${currentUser.firstName} ${currentUser.lastName}`,
+                  plot: activeMapPlot
+                })
+              }
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white flex items-center gap-2 shrink-0 cursor-pointer transition-colors whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{isTa ? '14-பக்க வரைபட PDF' : '14-Page Map PDF'}</span>
+            </button>
+          )}
         </div>
 
         {/* Plot Chooser Strip */}
