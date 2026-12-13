@@ -8,8 +8,6 @@ import {
   Sliders,
   RefreshCw,
   Info,
-  CheckCircle2,
-  AlertTriangle,
   ChevronRight,
   Activity,
   Layers,
@@ -26,8 +24,7 @@ import {
   speakFarmerText,
   useAppLanguage,
   REMOTE_SENSING_INDEX_TA,
-  REMOTE_SENSING_STATUS_TA,
-  REMOTE_SENSING_CATEGORY_TA
+  REMOTE_SENSING_STATUS_TA
 } from '../services/farmerI18n.js';
 
 interface RemoteSensingIndicesViewProps {
@@ -540,134 +537,78 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
         </div>
       )}
 
-      {/* Category Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        <button
-          onClick={() => setActiveCategory('ALL')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 ${
-            activeCategory === 'ALL'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          {isTa ? 'அனைத்து 14 குறியீடுகள்' : 'All 14 Indices'}
-        </button>
-        <button
-          onClick={() => setActiveCategory('VEGETATION')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 ${
-            activeCategory === 'VEGETATION'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          {isTa ? 'தாவர அடர்த்தி (NDVI, EVI, SAVI, MSAVI)' : 'Vegetation Density (NDVI, EVI, SAVI, MSAVI)'}
-        </button>
-        <button
-          onClick={() => setActiveCategory('CHLOROPHYLL')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 ${
-            activeCategory === 'CHLOROPHYLL'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          {isTa ? 'பச்சையம் & தழைச்சத்து (GNDVI, NDRE, CI, MTCI, MCARI)' : 'Chlorophyll & Nitrogen (GNDVI, NDRE, CI, MTCI, MCARI)'}
-        </button>
-        <button
-          onClick={() => setActiveCategory('MOISTURE_WATER')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 ${
-            activeCategory === 'MOISTURE_WATER'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          {isTa ? 'ஈரப்பதம் & நீர் அழுத்தம் (NDMI, MSI, CWSI)' : 'Moisture & Water Stress (NDMI, MSI, CWSI)'}
-        </button>
-        <button
-          onClick={() => setActiveCategory('DROUGHT_HEALTH')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors shrink-0 ${
-            activeCategory === 'DROUGHT_HEALTH'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-          }`}
-        >
-          {isTa ? 'வறட்சி & ஆரோக்கியம் (VHI)' : 'Drought & Health (VHI)'}
-        </button>
+      {/* Clean Category Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-2 pt-2">
+        {(
+          [
+            { id: 'ALL', en: 'All 14', ta: 'அனைத்தும்' },
+            { id: 'VEGETATION', en: 'Vegetation', ta: 'பயிர் வளர்ச்சி' },
+            { id: 'CHLOROPHYLL', en: 'Chlorophyll', ta: 'பச்சையம்' },
+            { id: 'MOISTURE_WATER', en: 'Water & Moisture', ta: 'ஈரப்பதம் & நீர்' },
+            { id: 'DROUGHT_HEALTH', en: 'Drought Health', ta: 'வறட்சி நிலை' }
+          ] as const
+        ).map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveCategory(tab.id)}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              activeCategory === tab.id
+                ? 'bg-emerald-700 text-white'
+                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            {isTa ? tab.ta : tab.en}
+          </button>
+        ))}
       </div>
 
-      {/* 14-Index Cards Grid (Clean white cards, zero hover elevation, zero colored pills) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      {/* Spacious 3-Column Clean Metric Cards (Zero nested boxes, zero duplicated paragraphs) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map(item => {
           const isOptimal = item.status === 'OPTIMAL';
           const isModerate = item.status === 'MODERATE';
           const taInfo = REMOTE_SENSING_INDEX_TA[item.code];
           const displayName = isTa && taInfo ? taInfo.nameTa : item.name;
           const displayStatus = isTa ? (REMOTE_SENSING_STATUS_TA[item.status] || item.status) : item.status;
-          const displayCategory = isTa
-            ? (REMOTE_SENSING_CATEGORY_TA[item.category] || item.category.replace('_', ' '))
-            : item.category.replace('_', ' ');
-          const displayApplication = isTa && taInfo ? taInfo.applicationTa : item.application;
           const displayInterpretation = isTa && taInfo ? taInfo.interpretationTa : item.interpretation;
 
           return (
             <div
               key={item.code}
-              className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4"
+              className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-5"
             >
-              {/* Top Row */}
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-bold flex items-center justify-center">
-                    {item.num}
-                  </span>
-                  <div>
-                    <h4 className="font-extrabold text-slate-900 text-base leading-tight">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-mono font-bold text-slate-400">
+                      {String(item.num).padStart(2, '0')}
+                    </span>
+                    <h4 className="font-extrabold text-slate-900 text-lg leading-none">
                       {item.code}
                     </h4>
-                    <span className="text-[11px] text-slate-500 font-medium block leading-tight mt-0.5">
-                      {displayName}
-                    </span>
                   </div>
+                  <p className="text-xs text-slate-500 font-medium mt-1.5 leading-snug">
+                    {displayName}
+                  </p>
                 </div>
 
-                <span
-                  className={`text-[11px] font-bold shrink-0 ${
-                    isOptimal ? 'text-emerald-700' : isModerate ? 'text-orange-700' : 'text-red-700'
-                  }`}
-                >
-                  {displayStatus}
-                </span>
-              </div>
-
-              {/* Value & Reading Box */}
-              <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-slate-500">
-                    {isTa ? 'செயற்கைக்கோள் அளவு' : 'Satellite Reading'}
-                  </span>
-                  <span className="font-mono text-xl font-bold text-slate-900">
+                <div className="text-right shrink-0">
+                  <div className="font-mono text-2xl font-black text-slate-900 leading-none">
                     {item.value}
-                  </span>
-                </div>
-
-                <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] gap-2">
-                  <span className="text-slate-500">{isTa ? 'வகை:' : 'Category:'}</span>
-                  <span className="text-slate-700 font-semibold text-right">
-                    {displayCategory}
+                  </div>
+                  <span
+                    className={`text-[11px] font-bold block mt-1.5 ${
+                      isOptimal ? 'text-emerald-700' : isModerate ? 'text-orange-700' : 'text-red-700'
+                    }`}
+                  >
+                    {displayStatus}
                   </span>
                 </div>
               </div>
 
-              {/* Application & Interpretation */}
-              <div className="space-y-2 text-xs text-slate-600">
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                  <span className="text-xs leading-relaxed">{displayApplication}</span>
-                </div>
-
-                <p className="text-[11px] text-slate-500 leading-relaxed pt-1 border-t border-slate-100">
-                  {displayInterpretation}
-                </p>
-              </div>
+              <p className="text-xs text-slate-600 leading-relaxed pt-3 border-t border-slate-100">
+                {displayInterpretation}
+              </p>
             </div>
           );
         })}
