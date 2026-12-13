@@ -1366,17 +1366,14 @@ function AppContent() {
         <div className="p-3 border-t border-slate-100">
           {!isSidebarCollapsed ? (
             <div className="bg-slate-50/90 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
-              <div className="flex items-center gap-2 truncate">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                <span className="text-slate-600 font-medium truncate">
-                  {currentUser.orgName}
-                </span>
-              </div>
+              <span className="text-slate-600 font-medium truncate">
+                {currentUser.orgName}
+              </span>
               <span className="text-[10px] font-mono text-emerald-700 font-bold shrink-0 ml-2">Synced</span>
             </div>
           ) : (
-            <div className="flex justify-center py-1" title={`${currentUser.orgName} — Synced`}>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+            <div className="flex justify-center py-1 text-[10px] font-bold text-emerald-700" title={`${currentUser.orgName} — Synced`}>
+              ON
             </div>
           )}
         </div>
@@ -2044,8 +2041,7 @@ function AppContent() {
               <span>•</span>
               <span>ISO 14064 & Verra VM0042 Aligned</span>
               <span>•</span>
-              <span className="text-emerald-600 font-semibold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="text-emerald-700 font-semibold">
                 Disk Sync Active
               </span>
             </div>

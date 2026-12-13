@@ -290,12 +290,9 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
           {/* Card 1: Crop Greenness */}
           <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                {isTa ? '1. பயிர் வளர்ச்சி' : '1. Crop Growth'}
-              </span>
-              <span className={`w-3 h-3 rounded-sm ${cropHealthStatus.dot}`} />
-            </div>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wide block">
+              {isTa ? '1. பயிர் வளர்ச்சி' : '1. Crop Growth'}
+            </span>
             <div className="text-xl font-extrabold text-slate-900">{cropHealthStatus.badge}</div>
             <div className="w-full h-2.5 bg-white rounded-full overflow-hidden border border-slate-200">
               <div className={`h-full ${cropHealthStatus.dot}`} style={{ width: `${greenScore}%` }} />
@@ -305,12 +302,9 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
 
           {/* Card 2: Water / Irrigation Need */}
           <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                {isTa ? '2. தண்ணீர் தேவையா?' : '2. Need Water?'}
-              </span>
-              <span className={`w-3 h-3 rounded-sm ${waterOk ? 'bg-emerald-500' : 'bg-orange-500'}`} />
-            </div>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wide block">
+              {isTa ? '2. தண்ணீர் தேவையா?' : '2. Need Water?'}
+            </span>
             <div className="text-xl font-extrabold text-slate-900">
               {waterOk
                 ? isTa ? 'ஈரப்பதம் போதும்' : 'WATER IS ENOUGH'
@@ -328,12 +322,9 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
 
           {/* Card 3: Nutrition / Urea */}
           <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">
-                {isTa ? '3. உரம் / சத்து தேவையா?' : '3. Need Fertilizer?'}
-              </span>
-              <span className={`w-3 h-3 rounded-sm ${leafFoodOk ? 'bg-green-500' : 'bg-amber-500'}`} />
-            </div>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wide block">
+              {isTa ? '3. உரம் / சத்து தேவையா?' : '3. Need Fertilizer?'}
+            </span>
             <div className="text-xl font-extrabold text-slate-900">
               {leafFoodOk
                 ? isTa ? 'சத்து நன்றாக உள்ளது' : 'LEAVES HEALTHY'
@@ -358,23 +349,20 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
             </span>
             <button
               onClick={() => applyPreset('HEALTHY')}
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-green-500" />
               {isTa ? 'நல்ல வளர்ச்சி' : 'Healthy Crop'}
             </button>
             <button
               onClick={() => applyPreset('WATER_STRESSED')}
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-orange-500" />
               {isTa ? 'தண்ணீர் குறைவு' : 'Dry / Needs Water'}
             </button>
             <button
               onClick={() => applyPreset('NITROGEN_DEFICIENT')}
-              className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-red-500" />
               {isTa ? 'உரம் / சத்து குறைவு' : 'Weak / Poor Leaves'}
             </button>
           </div>
@@ -641,12 +629,11 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
                   </div>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 shrink-0">
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      isOptimal ? 'bg-emerald-500' : isModerate ? 'bg-orange-500' : 'bg-red-500'
-                    }`}
-                  />
+                <span
+                  className={`text-[11px] font-bold shrink-0 ${
+                    isOptimal ? 'text-emerald-700' : isModerate ? 'text-orange-700' : 'text-red-700'
+                  }`}
+                >
                   {displayStatus}
                 </span>
               </div>

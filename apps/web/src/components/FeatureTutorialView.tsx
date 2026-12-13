@@ -599,8 +599,7 @@ export const FeatureTutorialView: React.FC<FeatureTutorialViewProps> = ({
                   {currentFeature.category}
                 </span>
                 <span className="text-slate-300">&bull;</span>
-                <span className="text-emerald-700 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-emerald-700 font-semibold">
                   Live in Application
                 </span>
               </div>

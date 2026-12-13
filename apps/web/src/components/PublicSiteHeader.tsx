@@ -50,7 +50,6 @@ export const PublicSiteHeader: React.FC<PublicSiteHeaderProps> = ({ activePage, 
       <div className="hidden md:block border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-8 flex items-center justify-between text-[11px] text-slate-500">
           <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span className="font-semibold text-slate-700">ENVIWRAP Digital MRV</span>
             <span className="text-slate-300">&bull;</span>
             <span>ISO 14064-2 &amp; Verra VM0042 Scope 3 Infrastructure</span>

@@ -177,9 +177,6 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
               >
                 <MapPin className="w-3.5 h-3.5" />
                 <span>{plot.plotCode}</span>
-                <span className={isSel ? 'text-emerald-100' : 'text-slate-400'}>
-                  ({plot.currentCrop || 'Crop'} &bull; {(plot.areaHa * 2.471).toFixed(1)} {isTa ? 'ஏக்கர்' : 'Ac'})
-                </span>
               </button>
             );
           })}
@@ -198,16 +195,10 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
               <Sprout className="w-4 h-4 text-emerald-700" />
             </div>
             <div className="text-lg font-extrabold text-slate-900">{cropHealthLabel}</div>
-            <div className="flex items-center gap-4 text-xs font-semibold text-slate-700">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-green-500" /> {veg.highYieldPct}%
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-orange-500" /> {veg.lowYieldPct}%
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-red-500" /> {veg.poorYieldPct}%
-              </span>
+            <div className="text-xs font-semibold text-slate-600">
+              {isTa
+                ? `அதிகம் ${veg.highYieldPct}% • குறைவு ${veg.lowYieldPct}% • மிகக்குறைவு ${veg.poorYieldPct}%`
+                : `High ${veg.highYieldPct}% • Low ${veg.lowYieldPct}% • Poor ${veg.poorYieldPct}%`}
             </div>
           </div>
           <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">

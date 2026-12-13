@@ -968,9 +968,6 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               >
                 <MapPin className="w-3.5 h-3.5" />
                 <span>{plot.plotCode}</span>
-                <span className={isSelected ? 'text-emerald-100' : 'text-slate-400'}>
-                  ({plot.areaHa.toFixed(2)} {isTa ? 'ஹெக்' : 'Ha'})
-                </span>
               </button>
             );
           })}
@@ -979,8 +976,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
         {activeVegSummary && activeMapPlot && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-slate-500 font-semibold flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-green-500" />
+              <div className="text-emerald-700 font-semibold">
                 {isTa ? 'அதிக மகசூல் பகுதி' : 'Higher Yield Area'}
               </div>
               <div className="text-lg font-extrabold text-slate-900 mt-1">
@@ -988,8 +984,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               </div>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-slate-500 font-semibold flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-orange-500" />
+              <div className="text-orange-700 font-semibold">
                 {isTa ? 'குறைந்த மகசூல் பகுதி' : 'Lower Yield Area'}
               </div>
               <div className="text-lg font-extrabold text-slate-900 mt-1">
@@ -997,8 +992,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               </div>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-slate-500 font-semibold flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-red-500" />
+              <div className="text-rose-700 font-semibold">
                 {isTa ? 'மிகக் குறைந்த மகசூல்' : 'Very Poor Yield'}
               </div>
               <div className="text-lg font-extrabold text-slate-900 mt-1">

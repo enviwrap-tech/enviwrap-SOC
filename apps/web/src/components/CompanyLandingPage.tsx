@@ -288,7 +288,6 @@ export const CompanyLandingPage: React.FC<CompanyLandingPageProps> = ({
       <div className="hidden md:block relative z-10 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 h-8 flex items-center justify-between text-[11px] text-slate-500">
           <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span className="font-semibold text-slate-700">ENVIWRAP</span>
             <span className="text-slate-300">&bull;</span>
             <span>Nature-Based Carbon Solutions &bull; Coimbatore, Tamil Nadu</span>
@@ -911,9 +910,8 @@ export const CompanyLandingPage: React.FC<CompanyLandingPageProps> = ({
               key={`${item.title}-${idx}`}
               className="px-5 sm:px-7 py-4 sm:py-5 hover:bg-emerald-50/30 transition-colors flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6"
             >
-              {/* Date + Timeline Dot */}
-              <div className="sm:w-28 shrink-0 flex items-center gap-2.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+              {/* Date */}
+              <div className="sm:w-28 shrink-0">
                 <span className="font-mono text-xs font-bold text-slate-500">{item.date}</span>
               </div>
 

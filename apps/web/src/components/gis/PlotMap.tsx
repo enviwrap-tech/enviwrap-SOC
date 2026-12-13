@@ -332,12 +332,9 @@ export const PlotMap: React.FC<PlotMapProps> = ({
       {/* 1. CLEAN LIGHT TOP BAR (No dark/black labels, no colored pill clutter) */}
       <div className="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <div className="flex items-center gap-2 font-bold text-slate-900">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-            <span>
-              {activePlot ? `${activePlot.plotCode} (${activePlot.areaHa.toFixed(2)} Ha)` : 'Sentinel-2 Field View'}
-            </span>
-          </div>
+          <span className="font-bold text-slate-900">
+            {activePlot ? activePlot.plotCode : 'Sentinel-2 Field View'}
+          </span>
 
           {activeZonesSummary && (
             <>
@@ -421,7 +418,7 @@ export const PlotMap: React.FC<PlotMapProps> = ({
           <div className="px-4 py-3 border-b border-slate-200 flex items-center gap-2 shrink-0">
             <Layers className="w-4 h-4 text-emerald-700 shrink-0" />
             <span className="text-xs font-bold text-slate-900">
-              {isTa ? 'வரைபட அடுக்குகள் (14 குறியீடுகள்)' : 'Map Layers (14 Indices)'}
+              {isTa ? 'வரைபட அடுக்குகள்' : 'Map Layers'}
             </span>
           </div>
 
@@ -454,62 +451,38 @@ export const PlotMap: React.FC<PlotMapProps> = ({
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {LAYER_LABELS.map(item => {
               const isSelected = viewMode === item.key;
-              const summary = activeZonesSummary?.indexSummaries[item.key];
               const subtitle = isTa ? item.shortTa : item.shortEn;
-
-              const dotColor = !summary
-                ? 'bg-slate-300'
-                : summary.optimalPct >= summary.moderatePct && summary.optimalPct >= summary.stressedPct
-                ? 'bg-emerald-500'
-                : summary.stressedPct > summary.optimalPct
-                ? 'bg-rose-500'
-                : 'bg-orange-500';
 
               return (
                 <button
                   key={item.key}
                   type="button"
                   onClick={() => handleSetViewMode(item.key)}
-                  className={`w-full text-left px-3 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
+                  className={`w-full text-left px-3 py-2.5 rounded-xl border transition-colors flex items-center gap-3 cursor-pointer ${
                     isSelected
                       ? 'bg-emerald-700 text-white border-emerald-700'
                       : 'bg-white text-slate-800 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span
-                      className={`w-6 h-6 rounded-lg font-mono text-[11px] font-bold flex items-center justify-center shrink-0 ${
-                        isSelected
-                          ? 'bg-white/20 text-white'
-                          : 'bg-slate-100 text-slate-700'
+                  <span
+                    className={`w-6 h-6 rounded-lg font-mono text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                      isSelected
+                        ? 'bg-white/20 text-white'
+                        : 'bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    {item.num}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold leading-tight">{item.code}</div>
+                    <div
+                      className={`text-[11px] truncate mt-0.5 ${
+                        isSelected ? 'text-emerald-100' : 'text-slate-500'
                       }`}
                     >
-                      {item.num}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold leading-tight flex items-center gap-1.5">
-                        <span>{item.code}</span>
-                        <span className={`w-2 h-2 rounded-full ${isSelected ? 'bg-white' : dotColor}`} />
-                      </div>
-                      <div
-                        className={`text-[11px] truncate mt-0.5 ${
-                          isSelected ? 'text-emerald-100' : 'text-slate-500'
-                        }`}
-                      >
-                        {subtitle}
-                      </div>
+                      {subtitle}
                     </div>
                   </div>
-
-                  {summary && (
-                    <span
-                      className={`font-mono text-xs font-semibold shrink-0 ${
-                        isSelected ? 'text-white' : 'text-slate-700'
-                      }`}
-                    >
-                      {summary.meanValue}
-                    </span>
-                  )}
                 </button>
               );
             })}

@@ -657,8 +657,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <span>&bull;</span>
             <span>ISO 14064-2 Compliant</span>
             <span>&bull;</span>
-            <span className="text-emerald-700 flex items-center gap-1 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span className="text-emerald-700 font-semibold">
               PostgreSQL 18 & PostGIS Active
             </span>
           </div>
