@@ -40,7 +40,7 @@ import { SecurityAlertDrawer } from './security/SecurityAlertDrawer.js';
 import { CertificateGeneratorView } from './certification/CertificateGeneratorView.js';
 import { getUserAvatarUrl, FALLBACK_AVATAR_SVG } from '../services/userAvatar.js';
 import { BrandWatermark } from './ui/BrandWatermark.js';
-import { FarmerLang } from '../services/farmerI18n.js';
+import { FarmerLang, useAppLanguage } from '../services/farmerI18n.js';
 import {
   Plot,
   LandTestReport,
@@ -270,9 +270,8 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
   onRefreshData,
   showToast
 }) => {
-  // Navigation tabs & Bilingual Farmer Language (English / Tamil)
-  const [farmerLang, setFarmerLang] = useState<FarmerLang>('en');
-  const isTa = farmerLang === 'ta';
+  // Navigation tabs & Bilingual Farmer Language (English / Tamil synced globally)
+  const { lang: farmerLang, setLang: setFarmerLang, isTa } = useAppLanguage();
   const [activeTab, setActiveTab] = useState<
     'LIVE_DASHBOARD' | 'PLOTS' | 'LAND_REPORTS' | 'REMOTE_SENSING' | 'COMPARISON' | 'AI_ADVISORY' | 'CARBON_EARNINGS'
   >('LIVE_DASHBOARD');

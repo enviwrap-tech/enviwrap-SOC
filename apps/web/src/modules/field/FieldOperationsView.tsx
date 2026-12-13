@@ -3,6 +3,7 @@ import { Farmer, Plot, ActivityRecord, SocSample, LandTestReport, computePlotVeg
 import { RolePermissions } from '../../services/permissions.js';
 import { FieldOfficerFarmerDetailView } from '../../components/FieldOfficerFarmerDetailView.js';
 import { PlotMap } from '../../components/gis/PlotMap.js';
+import { useAppLanguage } from '../../services/farmerI18n.js';
 import {
   Users,
   MapPin,
@@ -56,6 +57,7 @@ export const FieldOperationsView: React.FC<FieldOperationsViewProps> = ({
   onOpenPattaChitta,
   onClearSelectedFarmer
 }) => {
+  const { isTa } = useAppLanguage();
   const [activeTab, setActiveTab] = useState<'FARMERS' | 'PLOTS' | 'PRACTICES'>('FARMERS');
   const [internalSelectedFarmerId, setInternalSelectedFarmerId] = useState<string | null>(null);
   const [mapSelectedPlotId, setMapSelectedPlotId] = useState<string | null>(plots[0]?.id || null);
@@ -319,22 +321,24 @@ export const FieldOperationsView: React.FC<FieldOperationsViewProps> = ({
                 <div>
                   <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-emerald-700" />
-                    Plot Vegetation Yield Differentiation Map
+                    {isTa ? 'நில வரைபடம் & பயிர் மகசூல் வேறுபாடு' : 'Plot Vegetation Yield Differentiation Map'}
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Click any plot on the map or table row below to inspect Green (Higher Yield), Orange (Lower Yield), and Red (Very Poor Yield) zones
+                    {isTa
+                      ? 'பச்சை (அதிக மகசூல்), ஆரஞ்சு (குறைந்த மகசூல்), சிவப்பு (மிகக் குறைந்த மகசூல்) பகுதிகளை வரைபடத்தில் கிளிக் செய்து பார்க்கலாம்'
+                      : 'Click any plot on the map or table row below to inspect Green (Higher Yield), Orange (Lower Yield), and Red (Very Poor Yield) zones'}
                   </p>
                 </div>
                 {activeMapSummary && activeMapPlot && (
                   <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
                     <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                      Green: {activeMapSummary.highYieldPct}%
+                      {isTa ? 'பச்சை' : 'Green'}: {activeMapSummary.highYieldPct}%
                     </span>
                     <span className="px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200">
-                      Orange: {activeMapSummary.lowYieldPct}%
+                      {isTa ? 'ஆரஞ்சு' : 'Orange'}: {activeMapSummary.lowYieldPct}%
                     </span>
                     <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
-                      Red: {activeMapSummary.poorYieldPct}%
+                      {isTa ? 'சிவப்பு' : 'Red'}: {activeMapSummary.poorYieldPct}%
                     </span>
                   </div>
                 )}

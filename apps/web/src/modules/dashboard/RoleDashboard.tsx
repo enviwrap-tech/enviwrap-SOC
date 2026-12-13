@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Farmer, Plot, SocSample, UserRole, computePlotVegetationZones } from '@enviwrap/shared-types';
 import { RolePermissions } from '../../services/permissions.js';
 import { PlotMap } from '../../components/gis/PlotMap.js';
+import { useAppLanguage, ROLE_TITLE_TA } from '../../services/farmerI18n.js';
 import {
   ShieldCheck,
   CheckCircle2,
@@ -80,6 +81,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
   onDownloadReport,
   onSelectFarmer
 }) => {
+  const { isTa } = useAppLanguage();
   const role = currentUser.role;
   const fallbackMapPlot: Plot = {
     id: 'plt-annur-default-01',
@@ -143,16 +145,22 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               className="h-10 w-10 rounded-xl object-contain bg-white p-0.5 border border-slate-200/80 shadow-2xs shrink-0"
             />
             <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
-              {permissions.roleTitle}
+              {isTa ? (ROLE_TITLE_TA[role] || permissions.roleTitle) : permissions.roleTitle}
             </span>
             <span className="text-slate-300">&bull;</span>
-            <span className="text-xs text-slate-400 font-medium">Tenant: {currentUser.orgName}</span>
+            <span className="text-xs text-slate-400 font-medium">
+              {isTa ? `நிறுவனம்: ${currentUser.orgName}` : `Tenant: ${currentUser.orgName}`}
+            </span>
           </div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Welcome back, {currentUser.firstName} {currentUser.lastName}
+            {isTa
+              ? `வணக்கம், ${currentUser.firstName} ${currentUser.lastName}`
+              : `Welcome back, ${currentUser.firstName} ${currentUser.lastName}`}
           </h1>
           <p className="text-xs text-slate-500 max-w-2xl">
-            {permissions.accessLevelDescription}. Real-time synchronization active with central MRV database.
+            {isTa
+              ? `${ROLE_TITLE_TA[role] || permissions.roleTitle} பணியிடம் • மைய MRV தரவுத்தளத்துடன் நேரடி இணைப்பில் உள்ளது.`
+              : `${permissions.accessLevelDescription}. Real-time synchronization active with central MRV database.`}
           </p>
 
           {/* 1-Click Accessible Shortcuts */}
@@ -164,7 +172,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Users className="w-3.5 h-3.5" />
-                <span>Enroll Farmer</span>
+                <span>{isTa ? 'விவசாயி பதிவு' : 'Enroll Farmer'}</span>
               </button>
             )}
             <button
@@ -173,7 +181,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Satellite className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Soil Carbon DSS</span>
+              <span>{isTa ? 'மண் கார்பன் & செயற்கைக்கோள்' : 'Soil Carbon DSS'}</span>
             </button>
             <button
               type="button"
@@ -181,7 +189,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
               className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
             >
               <FileCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Compliance Registry</span>
+              <span>{isTa ? 'ஆவணப் பதிவேடு' : 'Compliance Registry'}</span>
             </button>
             {onDownloadReport && (
               <button
@@ -933,24 +941,28 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
           <div>
             <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
               <Satellite className="w-5 h-5 text-emerald-700" />
-              Interactive Plot Map & Vegetation Yield Differentiation
+              {isTa
+                ? 'செயற்கைக்கோள் நில வரைபடம் & மகசூல் நிற வேறுபாடு'
+                : 'Interactive Plot Map & Vegetation Yield Differentiation'}
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Select any field below to inspect Sentinel-2 sub-parcel yield zoning across all programme plots
+              {isTa
+                ? 'கீழே உள்ள எந்த நிலத்தையும் தேர்வு செய்து பயிர் மகசூல் நிலையை நிறம் மூலம் காணலாம்'
+                : 'Select any field below to inspect Sentinel-2 sub-parcel yield zoning across all programme plots'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-              Green = Higher Yield
+              {isTa ? 'பச்சை = அதிக மகசூல்' : 'Green = Higher Yield'}
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200">
               <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
-              Orange = Lower Yield
+              {isTa ? 'ஆரஞ்சு = குறைந்த மகசூல்' : 'Orange = Lower Yield'}
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-              Red = Very Poor Yield
+              {isTa ? 'சிவப்பு = மிகக் குறைந்த மகசூல்' : 'Red = Very Poor Yield'}
             </span>
           </div>
         </div>
@@ -973,7 +985,7 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
                 <MapPin className="w-3.5 h-3.5" />
                 <span>{plot.plotCode}</span>
                 <span className={isSelected ? 'text-emerald-100' : 'text-slate-400'}>
-                  ({plot.areaHa.toFixed(2)} Ha)
+                  ({plot.areaHa.toFixed(2)} {isTa ? 'ஹெக்' : 'Ha'})
                 </span>
               </button>
             );
@@ -983,25 +995,33 @@ export const RoleDashboard: React.FC<RoleDashboardProps> = ({
         {activeVegSummary && activeMapPlot && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-              <div className="text-emerald-700 font-semibold">Higher Yield Area</div>
+              <div className="text-emerald-700 font-semibold">
+                {isTa ? 'அதிக மகசூல் பகுதி' : 'Higher Yield Area'}
+              </div>
               <div className="text-lg font-extrabold text-emerald-900 mt-0.5">
                 {activeVegSummary.highYieldPct}%
               </div>
             </div>
             <div className="p-3 rounded-xl bg-orange-50 border border-orange-200">
-              <div className="text-orange-700 font-semibold">Lower Yield Area</div>
+              <div className="text-orange-700 font-semibold">
+                {isTa ? 'குறைந்த மகசூல் பகுதி' : 'Lower Yield Area'}
+              </div>
               <div className="text-lg font-extrabold text-orange-900 mt-0.5">
                 {activeVegSummary.lowYieldPct}%
               </div>
             </div>
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200">
-              <div className="text-rose-700 font-semibold">Very Poor Yield</div>
+              <div className="text-rose-700 font-semibold">
+                {isTa ? 'மிகக் குறைந்த மகசூல்' : 'Very Poor Yield'}
+              </div>
               <div className="text-lg font-extrabold text-rose-900 mt-0.5">
                 {activeVegSummary.poorYieldPct}%
               </div>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-slate-600 font-semibold">Mean NDVI / Crop</div>
+              <div className="text-slate-600 font-semibold">
+                {isTa ? 'சராசரி NDVI / பயிர்' : 'Mean NDVI / Crop'}
+              </div>
               <div className="text-sm font-extrabold text-slate-900 mt-0.5 truncate">
                 {activeVegSummary.meanNdvi.toFixed(2)} • {activeMapPlot.currentCrop || 'Active Plot'}
               </div>

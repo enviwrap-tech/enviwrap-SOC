@@ -20,7 +20,14 @@ import {
   AllRemoteSensingIndices,
   calculateAllRemoteSensingIndices
 } from '@enviwrap/shared-types';
-import { FarmerLang, speakFarmerText } from '../services/farmerI18n.js';
+import {
+  FarmerLang,
+  speakFarmerText,
+  useAppLanguage,
+  REMOTE_SENSING_INDEX_TA,
+  REMOTE_SENSING_STATUS_TA,
+  REMOTE_SENSING_CATEGORY_TA
+} from '../services/farmerI18n.js';
 
 interface RemoteSensingIndicesViewProps {
   plotCode?: string;
@@ -39,8 +46,8 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
   language: externalLang,
   simpleMode = false
 }) => {
-  const [internalLang, setInternalLang] = useState<FarmerLang>(externalLang || 'en');
-  const lang = externalLang || internalLang;
+  const { lang: globalLang, setLang: setGlobalLang } = useAppLanguage();
+  const lang = externalLang || globalLang;
   const isTa = lang === 'ta';
   const [showTechnicalGrid, setShowTechnicalGrid] = useState<boolean>(!simpleMode);
   const [bands, setBands] = useState<MultispectralBands>(
@@ -233,24 +240,22 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {!externalLang && (
-              <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 text-xs font-bold shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => setInternalLang('en')}
-                  className={`px-3 py-1.5 rounded-lg cursor-pointer ${!isTa ? 'bg-emerald-600 text-white' : 'text-slate-600'}`}
-                >
-                  English
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInternalLang('ta')}
-                  className={`px-3 py-1.5 rounded-lg cursor-pointer ${isTa ? 'bg-emerald-600 text-white' : 'text-slate-600'}`}
-                >
-                  தமிழ்
-                </button>
-              </div>
-            )}
+            <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 text-xs font-bold shadow-2xs">
+              <button
+                type="button"
+                onClick={() => setGlobalLang('en')}
+                className={`px-3 py-1.5 rounded-lg cursor-pointer ${!isTa ? 'bg-emerald-600 text-white' : 'text-slate-600'}`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => setGlobalLang('ta')}
+                className={`px-3 py-1.5 rounded-lg cursor-pointer ${isTa ? 'bg-emerald-600 text-white' : 'text-slate-600'}`}
+              >
+                தமிழ்
+              </button>
+            </div>
 
             <button
               type="button"
@@ -380,13 +385,25 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
       {/* ADVANCED SCIENTIFIC VIEW (Hidden by default for Farmers, 1-click expandable) */}
       {showTechnicalGrid && (
       <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => setShowBandControls(v => !v)}
+          className="px-3 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+        >
+          <Sliders className="w-3 h-3" />
+          <span>
+            {showBandControls
+              ? isTa ? 'அலைவரிசை கட்டுப்பாடுகளை மறைக்க' : 'Hide Band Controls'
+              : isTa ? 'செயற்கைக்கோள் அலைவரிசை மாற்றி' : 'Adjust Satellite Bands'}
+          </span>
+        </button>
         <button
           onClick={resetBands}
           className="px-3 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
         >
           <RefreshCw className="w-3 h-3" />
-          <span>Reset Active Telemetry</span>
+          <span>{isTa ? 'நிகழ்நேர அளவை மீட்டமைக்க' : 'Reset Active Telemetry'}</span>
         </button>
       </div>
 
@@ -397,17 +414,25 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
             <div>
               <h4 className="font-bold text-sm text-slate-900 flex items-center gap-2">
                 <Sliders className="w-4 h-4 text-emerald-600" />
-                <span>Sentinel-2 Level-2A Bottom-of-Atmosphere (BOA) Reflectance Bands</span>
+                <span>
+                  {isTa
+                    ? 'Sentinel-2 Level-2A செயற்கைக்கோள் ஒளி பிரதிபலிப்பு அலைவரிசைகள்'
+                    : 'Sentinel-2 Level-2A Bottom-of-Atmosphere (BOA) Reflectance Bands'}
+                </span>
               </h4>
               <p className="text-xs text-slate-500 mt-0.5">
-                Adjust surface reflectance values (0.0 to 1.0) and thermal parameters to test calculation responsiveness.
+                {isTa
+                  ? 'ஒளி பிரதிபலிப்பு மதிப்புகளை (0.0 - 1.0) மாற்றி 14 குறியீடுகளின் மாற்றத்தை உடனே காணலாம்.'
+                  : 'Adjust surface reflectance values (0.0 to 1.0) and thermal parameters to test calculation responsiveness.'}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span className="text-[10px] font-bold text-blue-700 block mb-1">Band 2 (Blue 490nm)</span>
+              <span className="text-[10px] font-bold text-blue-700 block mb-1">
+                {isTa ? 'அலை 2 (நீலம் 490nm)' : 'Band 2 (Blue 490nm)'}
+              </span>
               <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-800">
                 <span>{bands.blue.toFixed(3)}</span>
               </div>
@@ -423,7 +448,9 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
             </div>
 
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span className="text-[10px] font-bold text-emerald-700 block mb-1">Band 3 (Green 560nm)</span>
+              <span className="text-[10px] font-bold text-emerald-700 block mb-1">
+                {isTa ? 'அலை 3 (பச்சை 560nm)' : 'Band 3 (Green 560nm)'}
+              </span>
               <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-800">
                 <span>{bands.green.toFixed(3)}</span>
               </div>
@@ -439,7 +466,9 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
             </div>
 
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span className="text-[10px] font-bold text-red-700 block mb-1">Band 4 (Red 665nm)</span>
+              <span className="text-[10px] font-bold text-red-700 block mb-1">
+                {isTa ? 'அலை 4 (சிவப்பு 665nm)' : 'Band 4 (Red 665nm)'}
+              </span>
               <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-800">
                 <span>{bands.red.toFixed(3)}</span>
               </div>
@@ -455,7 +484,9 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
             </div>
 
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span className="text-[10px] font-bold text-purple-700 block mb-1">Band 5 (RedEdge1 705nm)</span>
+              <span className="text-[10px] font-bold text-purple-700 block mb-1">
+                {isTa ? 'அலை 5 (சிவப்பு-விளிம்பு 705nm)' : 'Band 5 (RedEdge1 705nm)'}
+              </span>
               <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-800">
                 <span>{bands.redEdge1.toFixed(3)}</span>
               </div>
@@ -471,7 +502,9 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
             </div>
 
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span className="text-[10px] font-bold text-emerald-800 block mb-1">Band 8 (NIR 842nm)</span>
+              <span className="text-[10px] font-bold text-emerald-800 block mb-1">
+                {isTa ? 'அலை 8 (NIR 842nm)' : 'Band 8 (NIR 842nm)'}
+              </span>
               <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-800">
                 <span>{bands.nir.toFixed(3)}</span>
               </div>
@@ -487,7 +520,9 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
             </div>
 
             <div className="bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span className="text-[10px] font-bold text-amber-700 block mb-1">Band 11 (SWIR1 1610nm)</span>
+              <span className="text-[10px] font-bold text-amber-700 block mb-1">
+                {isTa ? 'அலை 11 (SWIR1 1610nm)' : 'Band 11 (SWIR1 1610nm)'}
+              </span>
               <div className="flex items-center justify-between text-xs font-mono font-bold text-slate-800">
                 <span>{bands.swir1.toFixed(3)}</span>
               </div>
@@ -515,7 +550,7 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
               : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          All 14 Indices
+          {isTa ? 'அனைத்து 14 குறியீடுகள்' : 'All 14 Indices'}
         </button>
         <button
           onClick={() => setActiveCategory('VEGETATION')}
@@ -525,7 +560,7 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
               : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          Vegetation Density (NDVI, EVI, SAVI, MSAVI)
+          {isTa ? 'தாவர அடர்த்தி (NDVI, EVI, SAVI, MSAVI)' : 'Vegetation Density (NDVI, EVI, SAVI, MSAVI)'}
         </button>
         <button
           onClick={() => setActiveCategory('CHLOROPHYLL')}
@@ -535,7 +570,7 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
               : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          Chlorophyll & Nitrogen (GNDVI, NDRE, CI, MTCI, MCARI)
+          {isTa ? 'பச்சையம் & தழைச்சத்து (GNDVI, NDRE, CI, MTCI, MCARI)' : 'Chlorophyll & Nitrogen (GNDVI, NDRE, CI, MTCI, MCARI)'}
         </button>
         <button
           onClick={() => setActiveCategory('MOISTURE_WATER')}
@@ -545,7 +580,7 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
               : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          Moisture & Water Stress (NDMI, MSI, CWSI)
+          {isTa ? 'ஈரப்பதம் & நீர் அழுத்தம் (NDMI, MSI, CWSI)' : 'Moisture & Water Stress (NDMI, MSI, CWSI)'}
         </button>
         <button
           onClick={() => setActiveCategory('DROUGHT_HEALTH')}
@@ -555,7 +590,7 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
               : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
           }`}
         >
-          Drought & Health (VHI)
+          {isTa ? 'வறட்சி & ஆரோக்கியம் (VHI)' : 'Drought & Health (VHI)'}
         </button>
       </div>
 
@@ -564,7 +599,14 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
         {filtered.map(item => {
           const isOptimal = item.status === 'OPTIMAL';
           const isModerate = item.status === 'MODERATE';
-          const isStressed = item.status === 'STRESSED';
+          const taInfo = REMOTE_SENSING_INDEX_TA[item.code];
+          const displayName = isTa && taInfo ? taInfo.nameTa : item.name;
+          const displayStatus = isTa ? (REMOTE_SENSING_STATUS_TA[item.status] || item.status) : item.status;
+          const displayCategory = isTa
+            ? (REMOTE_SENSING_CATEGORY_TA[item.category] || item.category.replace('_', ' '))
+            : item.category.replace('_', ' ');
+          const displayApplication = isTa && taInfo ? taInfo.applicationTa : item.application;
+          const displayInterpretation = isTa && taInfo ? taInfo.interpretationTa : item.interpretation;
 
           return (
             <div
@@ -581,14 +623,14 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
                     <h4 className="font-extrabold text-slate-900 text-base leading-tight">
                       {item.code}
                     </h4>
-                    <span className="text-[10px] text-slate-400 font-medium block leading-tight">
-                      {item.name}
+                    <span className="text-[10px] text-slate-500 font-medium block leading-tight mt-0.5">
+                      {displayName}
                     </span>
                   </div>
                 </div>
 
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
                     isOptimal
                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                       : isModerate
@@ -596,25 +638,25 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
                       : 'bg-red-50 text-red-700 border-red-200'
                   }`}
                 >
-                  {item.status}
+                  {displayStatus}
                 </span>
               </div>
 
               {/* Value & Field Reading Box */}
               <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
-                <div className="flex items-baseline justify-between">
+                <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                    Satellite Reading
+                    {isTa ? 'செயற்கைக்கோள் அளவு' : 'Satellite Reading'}
                   </span>
                   <span className="font-mono text-xl font-bold text-slate-900">
                     {item.value}
                   </span>
                 </div>
 
-                <div className="pt-1.5 border-t border-slate-200 flex items-center justify-between text-[11px]">
-                  <span className="text-slate-500 font-medium">Category:</span>
-                  <span className="text-slate-700 font-semibold bg-white px-2 py-0.5 rounded border border-slate-200">
-                    {item.category.replace('_', ' ')}
+                <div className="pt-1.5 border-t border-slate-200 flex items-center justify-between text-[11px] gap-2">
+                  <span className="text-slate-500 font-medium">{isTa ? 'வகை:' : 'Category:'}</span>
+                  <span className="text-slate-700 font-semibold bg-white px-2 py-0.5 rounded border border-slate-200 text-right">
+                    {displayCategory}
                   </span>
                 </div>
               </div>
@@ -623,11 +665,11 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
               <div className="space-y-1.5 text-xs text-slate-600">
                 <div className="flex items-start gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                  <span className="text-[11px] leading-snug">{item.application}</span>
+                  <span className="text-[11px] leading-snug">{displayApplication}</span>
                 </div>
 
                 <p className="text-[10px] text-slate-500 italic bg-slate-50 px-2 py-1 rounded border border-slate-100">
-                  {item.interpretation}
+                  {displayInterpretation}
                 </p>
               </div>
             </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { Plot, computePlotVegetationZones } from '@enviwrap/shared-types';
+import { useAppLanguage } from '../../services/farmerI18n.js';
 
 interface PlotMapProps {
   plots: Plot[];
@@ -9,6 +10,7 @@ interface PlotMapProps {
 }
 
 export const PlotMap: React.FC<PlotMapProps> = ({ plots, selectedPlotId, onSelectPlot }) => {
+  const { isTa } = useAppLanguage();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
@@ -260,9 +262,9 @@ export const PlotMap: React.FC<PlotMapProps> = ({ plots, selectedPlotId, onSelec
           <div className="flex items-center bg-slate-900/90 backdrop-blur-md p-1 rounded-xl border border-slate-700/70 shadow-lg text-[11px]">
             {(
               [
-                { id: 'YIELD_ZONES', label: 'Yield Differentiation' },
-                { id: 'MOISTURE', label: 'Moisture (NDMI)' },
-                { id: 'OUTLINE', label: 'Plot Outlines' }
+                { id: 'YIELD_ZONES', label: isTa ? 'மகசூல் வேறுபாடு' : 'Yield Differentiation' },
+                { id: 'MOISTURE', label: isTa ? 'ஈரப்பதம் (NDMI)' : 'Moisture (NDMI)' },
+                { id: 'OUTLINE', label: isTa ? 'நில எல்லைகள்' : 'Plot Outlines' }
               ] as const
             ).map(tab => (
               <button
@@ -288,7 +290,11 @@ export const PlotMap: React.FC<PlotMapProps> = ({ plots, selectedPlotId, onSelec
                   basemap === bm ? 'bg-cyan-600 text-white' : 'text-slate-300 hover:text-white'
                 }`}
               >
-                {bm === 'SATELLITE' ? 'Sat' : bm === 'STREET' ? 'Street' : 'Terrain'}
+                {bm === 'SATELLITE'
+                  ? isTa ? 'செயற்கைக்கோள்' : 'Sat'
+                  : bm === 'STREET'
+                  ? isTa ? 'சாலை' : 'Street'
+                  : isTa ? 'நிலப்பரப்பு' : 'Terrain'}
               </button>
             ))}
           </div>
@@ -297,23 +303,28 @@ export const PlotMap: React.FC<PlotMapProps> = ({ plots, selectedPlotId, onSelec
 
       {/* Bottom Yield Differentiation Legend (Green = High, Orange = Low, Red = Very Poor) */}
       <div className="absolute bottom-3 left-3 z-[500] bg-slate-900/92 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-slate-700/70 shadow-lg text-white text-xs flex flex-wrap items-center gap-3.5">
-        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Yield / Vegetation</div>
+        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          {isTa ? 'மகசூல் / பசுமை' : 'Yield / Vegetation'}
+        </div>
         <div className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-green-500 border border-white/50" />
           <span className="font-semibold text-green-300">
-            Higher Yield{activeZonesSummary ? ` (${activeZonesSummary.highYieldPct}%)` : ''}
+            {isTa ? 'அதிக மகசூல்' : 'Higher Yield'}
+            {activeZonesSummary ? ` (${activeZonesSummary.highYieldPct}%)` : ''}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-orange-500 border border-white/50" />
           <span className="font-semibold text-orange-300">
-            Lower Yield{activeZonesSummary ? ` (${activeZonesSummary.lowYieldPct}%)` : ''}
+            {isTa ? 'குறைந்த மகசூல்' : 'Lower Yield'}
+            {activeZonesSummary ? ` (${activeZonesSummary.lowYieldPct}%)` : ''}
           </span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-3 h-3 rounded-full bg-red-500 border border-white/50" />
           <span className="font-semibold text-red-300">
-            Very Poor Yield{activeZonesSummary ? ` (${activeZonesSummary.poorYieldPct}%)` : ''}
+            {isTa ? 'மிகக் குறைந்த மகசூல்' : 'Very Poor Yield'}
+            {activeZonesSummary ? ` (${activeZonesSummary.poorYieldPct}%)` : ''}
           </span>
         </div>
       </div>

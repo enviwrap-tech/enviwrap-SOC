@@ -103,6 +103,13 @@ import { PattaChittaGisModal } from './components/PattaChittaGisModal.js';
 import { SessionInactivityModal } from './components/security/SessionInactivityModal.js';
 import { fetchApi } from './services/apiClient.js';
 import { getRolePermissions, RolePermissions } from './services/permissions.js';
+import {
+  LanguageProvider,
+  useAppLanguage,
+  NAV_GROUP_TA,
+  TAB_LABEL_TA,
+  ROLE_TITLE_TA
+} from './services/farmerI18n.js';
 
 interface AuthenticatedUser {
   id: string;
@@ -290,7 +297,8 @@ function getAuthorizedTabs(
   }
 }
 
-export function App() {
+function AppContent() {
+  const { lang, setLang, isTa } = useAppLanguage();
   const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(() => {
     const saved = localStorage.getItem('enviwrap_user');
     if (saved) {
@@ -1089,21 +1097,27 @@ export function App() {
   }
 
   const groupMeta: { key: NavGroup; title: string }[] = [
-    { key: 'WORKSPACE', title: 'Core Workspace' },
-    { key: 'MRV_ENGINES', title: 'MRV Engines & Lab' },
-    { key: 'ASSURANCE', title: 'Assurance & Governance' },
-    { key: 'SYSTEM', title: 'System Administration' }
+    { key: 'WORKSPACE', title: isTa ? NAV_GROUP_TA.WORKSPACE : 'Core Workspace' },
+    { key: 'MRV_ENGINES', title: isTa ? NAV_GROUP_TA.MRV_ENGINES : 'MRV Engines & Lab' },
+    { key: 'ASSURANCE', title: isTa ? NAV_GROUP_TA.ASSURANCE : 'Assurance & Governance' },
+    { key: 'SYSTEM', title: isTa ? NAV_GROUP_TA.SYSTEM : 'System Administration' }
   ];
 
   const groupedTabs = groupMeta
     .map(g => ({
       key: g.key,
       title: g.title,
-      tabs: authorizedTabs.filter(t => t.group === g.key)
+      tabs: authorizedTabs
+        .filter(t => t.group === g.key)
+        .map(t => ({
+          ...t,
+          displayLabel: isTa ? (TAB_LABEL_TA[t.id] || t.label) : t.label
+        }))
     }))
     .filter(g => g.tabs.length > 0);
 
   const currentTab = authorizedTabs.find(t => t.id === activeTab) || authorizedTabs[0];
+  const currentTabLabel = currentTab ? (isTa ? (TAB_LABEL_TA[currentTab.id] || currentTab.label) : currentTab.label) : '';
   const currentGroupMeta = groupMeta.find(g => g.key === currentTab?.group);
 
   const canAccessSoilCarbonDesk = [
@@ -1325,7 +1339,7 @@ export function App() {
                         }`}
                       />
                       {!isSidebarCollapsed && (
-                        <span className="flex-1 text-left truncate">{tab.label}</span>
+                        <span className="flex-1 text-left truncate">{tab.displayLabel}</span>
                       )}
                       {!isSidebarCollapsed && tab.badge !== undefined && tab.badge > 0 && (
                         <span
@@ -1390,7 +1404,7 @@ export function App() {
                 </span>
                 <span className="text-slate-300 hidden sm:inline">/</span>
                 <span className="text-slate-900 font-bold truncate text-xs">
-                  {currentTab?.label}
+                  {currentTabLabel}
                 </span>
               </nav>
             </div>
@@ -1403,15 +1417,38 @@ export function App() {
                 className="flex items-center w-full px-4 py-2 text-xs text-slate-500 bg-slate-100/80 hover:bg-slate-100 border border-slate-200/70 rounded-full cursor-pointer transition-colors"
               >
                 <Search className="w-3.5 h-3.5 text-slate-400 mr-2.5 shrink-0" />
-                <span className="flex-1 text-left truncate text-slate-500">Search farmers, plots, batches...</span>
+                <span className="flex-1 text-left truncate text-slate-500">
+                  {isTa ? 'விவசாயிகள், நிலங்கள், தொகுப்புகளைத் தேட...' : 'Search farmers, plots, batches...'}
+                </span>
                 <kbd className="hidden lg:inline-flex items-center px-2 py-0.5 text-[10px] font-mono text-slate-500 bg-white border border-slate-200 rounded-full">
                   ⌘K
                 </kbd>
               </button>
             </div>
 
-            {/* Right: Clean Action + Notification + Profile Pill */}
+            {/* Right: Language Toggle + Action + Notification + Profile Pill */}
             <div className="flex items-center gap-2.5 shrink-0">
+              {/* Universal EN / தமிழ் Switcher across ALL Logins */}
+              <div className="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => setLang('en')}
+                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                    !isTa ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-white'
+                  }`}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLang('ta')}
+                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                    isTa ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-white'
+                  }`}
+                >
+                  தமிழ்
+                </button>
+              </div>
 
             {/* Quick Action Dropdown */}
             <div className="relative">
@@ -1420,7 +1457,7 @@ export function App() {
                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Action</span>
+                <span>{isTa ? 'செயல்' : 'Action'}</span>
                 <ChevronDown className="w-3 h-3 opacity-70" />
               </button>
 
@@ -1635,7 +1672,7 @@ export function App() {
                   {currentUser.firstName} {currentUser.lastName}
                 </div>
                 <div className="text-[10px] text-emerald-700 font-semibold truncate max-w-[160px]">
-                  {permissions.roleTitle}
+                  {isTa ? (ROLE_TITLE_TA[currentUser.role] || permissions.roleTitle) : permissions.roleTitle}
                 </div>
               </div>
               <button
@@ -1753,7 +1790,7 @@ export function App() {
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span>GIS Map & Farm Activities</span>
+                <span>{isTa ? 'GIS வரைபடம் & வயல் பணிகள்' : 'GIS Map & Farm Activities'}</span>
               </button>
 
               <button
@@ -1766,7 +1803,7 @@ export function App() {
                 }`}
               >
                 <Satellite className="w-3.5 h-3.5" />
-                <span>Agricultural Remote Sensing (14 Indices)</span>
+                <span>{isTa ? 'விவசாய செயற்கைக்கோள் (14 குறியீடுகள்)' : 'Agricultural Remote Sensing (14 Indices)'}</span>
               </button>
 
               <button
@@ -1779,7 +1816,7 @@ export function App() {
                 }`}
               >
                 <Scale className="w-3.5 h-3.5" />
-                <span>Ground-Truth vs Satellite AI Advisory</span>
+                <span>{isTa ? 'மண் ஆய்வு vs செயற்கைக்கோள் AI' : 'Ground-Truth vs Satellite AI Advisory'}</span>
               </button>
 
               <button
@@ -1792,7 +1829,7 @@ export function App() {
                 }`}
               >
                 <Compass className="w-3.5 h-3.5" />
-                <span>Manual GPS Parcel Plotter</span>
+                <span>{isTa ? 'கைமுறை GPS நில வரைபடம்' : 'Manual GPS Parcel Plotter'}</span>
               </button>
             </div>
 
@@ -1851,6 +1888,7 @@ export function App() {
               <RemoteSensingIndicesView
                 plotCode={selectedPlot?.plotCode || 'PLT-CBE-KIN-01'}
                 farmerName={selectedPlot?.farmerName || 'Ramasamy Gounder'}
+                language={lang}
                 onOpenGroundComparison={() => setTechnicalSubTab('GROUND_SAT_AI')}
               />
             )}
@@ -2188,6 +2226,14 @@ export function App() {
         />
       )}
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <LanguageProvider>
+      <AppContent />
+    </LanguageProvider>
   );
 }
 

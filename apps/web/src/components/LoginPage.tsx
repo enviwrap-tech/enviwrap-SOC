@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { UserRole } from '@enviwrap/shared-types';
 import { BrandWatermark } from './ui/BrandWatermark.js';
+import { useAppLanguage } from '../services/farmerI18n.js';
 import {
   ShieldCheck,
   Lock,
@@ -244,6 +245,7 @@ const HANDLE_MAP: Record<string, string> = {
 };
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onNavigateToFarmerSignup }) => {
+  const { lang, setLang, isTa } = useAppLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -348,16 +350,39 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
           </span>
         </div>
 
-        {onBackToHome && (
-          <button
-            type="button"
-            onClick={onBackToHome}
-            className="text-xs font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition-colors cursor-pointer group"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 transition-transform group-hover:-translate-x-0.5" />
-            <span>Back to Home</span>
-          </button>
-        )}
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center bg-white border border-slate-200 rounded-xl p-1 text-xs font-bold shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-all ${
+                !isTa ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('ta')}
+              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-all ${
+                isTa ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              தமிழ்
+            </button>
+          </div>
+
+          {onBackToHome && (
+            <button
+              type="button"
+              onClick={onBackToHome}
+              className="text-xs font-semibold text-slate-600 hover:text-slate-900 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 shadow-2xs transition-colors cursor-pointer group"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 transition-transform group-hover:-translate-x-0.5" />
+              <span>{isTa ? 'முகப்புப் பக்கம்' : 'Back to Home'}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Centered Clean Sign-In Card */}
@@ -372,10 +397,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
               />
               <div className="space-y-1">
                 <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-                  Sign in to ENVIWRAP
+                  {isTa ? 'ENVIWRAP தளத்தில் உள்நுழைய' : 'Sign in to ENVIWRAP'}
                 </h1>
                 <p className="text-xs text-slate-500">
-                  Enter your organizational credentials to access your workspace.
+                  {isTa
+                    ? 'உங்கள் கணக்கு விவரங்களை உள்ளிட்டு பணியிடத்தைத் திறக்கவும்.'
+                    : 'Enter your organizational credentials to access your workspace.'}
                 </p>
               </div>
             </div>
@@ -397,7 +424,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Email or Registered Mobile
+                  {isTa ? 'மின்னஞ்சல் அல்லது கைபேசி எண்' : 'Email or Registered Mobile'}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -409,7 +436,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
                     autoFocus
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="name@organization.com or mobile"
+                    placeholder={isTa ? 'பெயர்@நிறுவனம்.com அல்லது கைபேசி' : 'name@organization.com or mobile'}
                     className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent transition-all"
                   />
                 </div>
@@ -418,16 +445,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-semibold text-slate-700">
-                    Password
+                    {isTa ? 'கடவுச்சொல் (Password)' : 'Password'}
                   </label>
                   <button
                     type="button"
                     onClick={() =>
-                      setInfoMessage('Contact your organization administrator or FPO desk to reset your credentials.')
+                      setInfoMessage(
+                        isTa
+                          ? 'கடவுச்சொல்லை மீட்டமைக்க உங்கள் FPO அல்லது நிறுவன நிர்வாகியைத் தொடர்பு கொள்ளவும்.'
+                          : 'Contact your organization administrator or FPO desk to reset your credentials.'
+                      )
                     }
                     className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
                   >
-                    Forgot password?
+                    {isTa ? 'கடவுச்சொல் மறந்ததா?' : 'Forgot password?'}
                   </button>
                 </div>
                 <div className="relative">
@@ -439,7 +470,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
                     required
                     value={password}
                     onChange={e => setPassword(e.target.value)}
-                    placeholder="Enter password"
+                    placeholder={isTa ? 'கடவுச்சொல்லை உள்ளிடவும்' : 'Enter password'}
                     className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-transparent transition-all"
                   />
                   <button
@@ -461,7 +492,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
                     onChange={e => setRememberMe(e.target.checked)}
                     className="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
                   />
-                  <span className="font-medium text-slate-600">Keep me signed in</span>
+                  <span className="font-medium text-slate-600">
+                    {isTa ? 'உள்நுழைவில் வைத்திருக்கவும்' : 'Keep me signed in'}
+                  </span>
                 </label>
                 <span className="text-[11px] text-slate-400">TLS 1.3</span>
               </div>
@@ -471,7 +504,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
                 disabled={isLoading}
                 className="w-full py-3 px-4 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed group"
               >
-                <span>{isLoading ? 'Verifying...' : 'Sign In'}</span>
+                <span>
+                  {isLoading
+                    ? isTa ? 'சரிபார்க்கிறது...' : 'Verifying...'
+                    : isTa ? 'பணியிடத்தில் உள்நுழைய' : 'Sign In'}
+                </span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </button>
             </form>
@@ -481,7 +518,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
                 <div className="relative flex py-1 items-center">
                   <div className="grow border-t border-slate-200" />
                   <span className="shrink mx-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    New Producer?
+                    {isTa ? 'புதிய விவசாயியா?' : 'New Producer?'}
                   </span>
                   <div className="grow border-t border-slate-200" />
                 </div>
@@ -492,7 +529,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLogin, onBackToHome, onN
                   className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Users className="w-4 h-4 text-emerald-600" />
-                  <span>Enroll Farmer &amp; Create Account</span>
+                  <span>{isTa ? 'புதிய விவசாயி பதிவு & கணக்கு தொடங்க' : 'Enroll Farmer & Create Account'}</span>
                 </button>
               </>
             )}
