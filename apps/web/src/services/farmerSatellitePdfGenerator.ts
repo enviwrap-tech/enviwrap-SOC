@@ -11,6 +11,15 @@ import {
 } from '@enviwrap/shared-types';
 import type { PlotMapLayer } from '../components/gis/PlotMap.js';
 
+export interface FarmerPdfCloudSyncResult {
+  id: string;
+  syncStatus: 'SYNCED' | 'PENDING_CONFIG' | 'FAILED';
+  driveViewUrl?: string | null;
+  localPdfUrl?: string;
+  spreadsheetUrl?: string;
+  errorMessage?: string;
+}
+
 export interface FarmerSatelliteReportInput {
   farmerName: string;
   farmerEmail?: string;
@@ -19,6 +28,8 @@ export interface FarmerSatelliteReportInput {
   advisory?: AiAgronomicAdvisory;
   activeLayer?: PlotMapLayer;
   carbonAccrualTco2e?: number;
+  skipCloudSync?: boolean;
+  onCloudSyncResult?: (res: FarmerPdfCloudSyncResult) => void;
 }
 
 const INDEX_DETAILS: Record<
@@ -707,6 +718,47 @@ export function generateFarmerFieldSatellitePdf(input: FarmerSatelliteReportInpu
     );
   });
 
-  doc.save(`ENVIWRAP_14_Indices_Map_Report_${plot.plotCode}_${today}.pdf`);
+  const fileName = `ENVIWRAP_14_Indices_Map_Report_${plot.plotCode}_${today}.pdf`;
+  doc.save(fileName);
+
+  // Sync PDF binary to backend -> Google Drive folder + Google Sheet row (non-blocking)
+  if (typeof window !== 'undefined' && !input.skipCloudSync) {
+    try {
+      const pdfDataUri = doc.output('datauristring');
+      const payload = {
+        farmerName,
+        farmerEmail: input.farmerEmail || 'farmer@enviwrap.com',
+        plotCode: plot.plotCode,
+        areaHa: plot.areaHa,
+        crop: plot.currentCrop || 'Cotton (MCU-5)',
+        pattaSurvey: `${cad?.pattaNumber || 'Patta 1428'} / ${cad?.surveyNumber || 'SF 184/1A'}`,
+        location: `${cad?.taluk || 'Annur'}, ${cad?.district || 'Coimbatore'}`,
+        meanNdvi: veg.meanNdvi,
+        meanNdmi: veg.meanNdmi,
+        estYieldTha: veg.estimatedYieldTha,
+        carbonAccrualTco2e,
+        zoneSplit: `${veg.highYieldPct}% / ${veg.lowYieldPct}% / ${veg.poorYieldPct}%`,
+        fileName,
+        pdfBase64: pdfDataUri
+      };
+
+      fetch('/api/reports/farmer-pdf-sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then((syncRes: FarmerPdfCloudSyncResult) => {
+          window.dispatchEvent(new CustomEvent('enviwrap:farmer-pdf-synced', { detail: syncRes }));
+          if (input.onCloudSyncResult) input.onCloudSyncResult(syncRes);
+        })
+        .catch(err => {
+          console.warn('[GoogleSync] Background archive sync failed:', err);
+        });
+    } catch (syncErr) {
+      console.warn('[GoogleSync] Failed preparing PDF upload payload:', syncErr);
+    }
+  }
+
   return doc;
 }

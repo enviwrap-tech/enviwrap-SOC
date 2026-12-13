@@ -317,7 +317,16 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
         landReport: landReports[0],
         advisory: comparisonData?.advisory,
         activeLayer: activeMapLayer,
-        carbonAccrualTco2e: 18.42
+        carbonAccrualTco2e: 18.42,
+        onCloudSyncResult: syncRes => {
+          if (syncRes.syncStatus === 'SYNCED' && syncRes.driveViewUrl) {
+            showToast(
+              isTa
+                ? `${selectedPlot.plotCode} PDF Google Drive & Sheet-ல் சேமிக்கப்பட்டது!`
+                : `Report archived to Google Drive & logged in Google Sheet for ${selectedPlot.plotCode}!`
+            );
+          }
+        }
       });
       showToast(
         isTa

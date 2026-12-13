@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AuditEvent, AuditReport } from '@enviwrap/shared-types';
 import { RolePermissions } from '../../services/permissions.js';
 import {
@@ -15,9 +15,46 @@ import {
   Eye,
   Printer,
   X,
-  Check
+  Check,
+  ExternalLink,
+  RefreshCw,
+  Copy,
+  Settings2,
+  FolderOpen,
+  Table2
 } from 'lucide-react';
 import { downloadMitigationCertificatePdf, CertificateData } from '../../services/certificatePdfGenerator.js';
+
+interface GoogleWorkspaceLogItem {
+  id: string;
+  generatedAt: string;
+  farmerName: string;
+  farmerEmail: string;
+  plotCode: string;
+  areaHa: number;
+  fileName: string;
+  localPdfUrl: string;
+  driveFileId: string | null;
+  driveViewUrl: string | null;
+  syncStatus: 'SYNCED' | 'PENDING_CONFIG' | 'FAILED';
+  syncMode: string;
+  errorMessage?: string;
+}
+
+interface GoogleWorkspaceStatusState {
+  folderId: string;
+  folderUrl: string;
+  spreadsheetId: string;
+  spreadsheetUrl: string;
+  sheetName: string;
+  appsScriptWebhookUrl: string;
+  mode: string;
+  isConfigured: boolean;
+  syncedCount: number;
+  pendingCount: number;
+  recentLogs: GoogleWorkspaceLogItem[];
+  appsScriptCode: string;
+}
 
 interface ReportsAuditViewProps {
   auditEvents: AuditEvent[];
@@ -39,6 +76,95 @@ export const ReportsAuditView: React.FC<ReportsAuditViewProps> = ({
   const [isCertificatePreviewOpen, setIsCertificatePreviewOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('2026 Kharif Scope 3 Verified Mitigation Declaration');
   const [newPeriod, setNewPeriod] = useState('2026 Q3 (Kharif Season)');
+
+  const [googleStatus, setGoogleStatus] = useState<GoogleWorkspaceStatusState | null>(null);
+  const [isGoogleConfigOpen, setIsGoogleConfigOpen] = useState(false);
+  const [webhookInput, setWebhookInput] = useState('');
+  const [folderIdInput, setFolderIdInput] = useState('1TXJ4bEjyoGn_zHe5fI_0zxtB3kJICh8J');
+  const [sheetIdInput, setSheetIdInput] = useState('19VqgKjNO-A435wh8L_fTb3k_yjAV1zO-P4xbEmrICvQ');
+  const [sheetTabInput, setSheetTabInput] = useState('Sheet1');
+  const [googleActionMsg, setGoogleActionMsg] = useState<string | null>(null);
+  const [isGoogleBusy, setIsGoogleBusy] = useState(false);
+  const [copiedScript, setCopiedScript] = useState(false);
+
+  const loadGoogleStatus = async () => {
+    try {
+      const res = await fetch('/api/reports/google-workspace/status');
+      if (!res.ok) return;
+      const data: GoogleWorkspaceStatusState = await res.json();
+      setGoogleStatus(data);
+      setWebhookInput(data.appsScriptWebhookUrl || '');
+      setFolderIdInput(data.folderId || '1TXJ4bEjyoGn_zHe5fI_0zxtB3kJICh8J');
+      setSheetIdInput(data.spreadsheetId || '19VqgKjNO-A435wh8L_fTb3k_yjAV1zO-P4xbEmrICvQ');
+      setSheetTabInput(data.sheetName || 'Sheet1');
+    } catch {
+      // Offline mode gracefully skips remote fetch
+    }
+  };
+
+  useEffect(() => {
+    loadGoogleStatus();
+    const handler = () => loadGoogleStatus();
+    window.addEventListener('enviwrap:farmer-pdf-synced', handler);
+    return () => window.removeEventListener('enviwrap:farmer-pdf-synced', handler);
+  }, []);
+
+  const handleSaveAndTestGoogle = async () => {
+    setIsGoogleBusy(true);
+    setGoogleActionMsg(null);
+    try {
+      const cfgRes = await fetch('/api/reports/google-workspace/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          appsScriptWebhookUrl: webhookInput,
+          folderId: folderIdInput,
+          spreadsheetId: sheetIdInput,
+          sheetName: sheetTabInput
+        })
+      });
+      if (!cfgRes.ok) {
+        const err = await cfgRes.json().catch(() => ({}));
+        throw new Error(err.error || 'Failed to save Google Workspace configuration.');
+      }
+      const testRes = await fetch('/api/reports/google-workspace/test', { method: 'POST' });
+      const testData = await testRes.json();
+      setGoogleActionMsg(testData.message || testData.error || 'Configuration saved.');
+      await loadGoogleStatus();
+    } catch (err: any) {
+      setGoogleActionMsg(err?.message || 'Connection check failed.');
+    } finally {
+      setIsGoogleBusy(false);
+    }
+  };
+
+  const handleRetryReportSync = async (id: string) => {
+    setIsGoogleBusy(true);
+    setGoogleActionMsg(null);
+    try {
+      const res = await fetch(`/api/reports/google-workspace/retry/${encodeURIComponent(id)}`, {
+        method: 'POST'
+      });
+      const data = await res.json();
+      setGoogleActionMsg(
+        data.syncStatus === 'SYNCED'
+          ? `Uploaded ${data.fileName} to Google Drive and logged row in Sheet.`
+          : data.errorMessage || data.error || 'Retry pending Google connection setup.'
+      );
+      await loadGoogleStatus();
+    } catch (err: any) {
+      setGoogleActionMsg(err?.message || 'Retry failed.');
+    } finally {
+      setIsGoogleBusy(false);
+    }
+  };
+
+  const handleCopyAppsScript = () => {
+    if (!googleStatus?.appsScriptCode) return;
+    navigator.clipboard?.writeText(googleStatus.appsScriptCode);
+    setCopiedScript(true);
+    setTimeout(() => setCopiedScript(false), 2000);
+  };
 
   const defaultCertificateData: CertificateData = {
     certificateId: 'ENV-CERT-2026-TN-0482',
@@ -193,6 +319,202 @@ export const ReportsAuditView: React.FC<ReportsAuditViewProps> = ({
               </div>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Google Drive & Google Sheets Farmer Report Archive */}
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="px-6 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+              <FolderOpen className="w-4 h-4 text-emerald-700" />
+              <span>Google Drive &amp; Google Sheets Farmer PDF Archive</span>
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {googleStatus?.isConfigured
+                ? `Live Sync Active (${googleStatus.mode}) • ${googleStatus.syncedCount} synced reports`
+                : 'Ready to connect • Generated farmer 14-page PDFs archive locally until Web App URL or OAuth is linked.'}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
+            <a
+              href={googleStatus?.spreadsheetUrl || 'https://docs.google.com/spreadsheets/d/19VqgKjNO-A435wh8L_fTb3k_yjAV1zO-P4xbEmrICvQ/edit'}
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-slate-700 font-semibold flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Table2 className="w-3.5 h-3.5 text-emerald-700" />
+              <span>Open Google Sheet</span>
+              <ExternalLink className="w-3 h-3 text-slate-400" />
+            </a>
+            <a
+              href={googleStatus?.folderUrl || 'https://drive.google.com/drive/folders/1TXJ4bEjyoGn_zHe5fI_0zxtB3kJICh8J'}
+              target="_blank"
+              rel="noreferrer"
+              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-slate-700 font-semibold flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <FolderOpen className="w-3.5 h-3.5 text-emerald-700" />
+              <span>Open Drive Folder</span>
+              <ExternalLink className="w-3 h-3 text-slate-400" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setIsGoogleConfigOpen(prev => !prev)}
+              className="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Settings2 className="w-3.5 h-3.5" />
+              <span>{isGoogleConfigOpen ? 'Hide Setup' : 'Configure Sync'}</span>
+            </button>
+          </div>
+        </div>
+
+        {isGoogleConfigOpen && (
+          <div className="p-6 bg-slate-50/70 border-b border-slate-200 space-y-4 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Google Drive Folder ID</label>
+                <input
+                  type="text"
+                  value={folderIdInput}
+                  onChange={e => setFolderIdInput(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Google Sheet ID</label>
+                <input
+                  type="text"
+                  value={sheetIdInput}
+                  onChange={e => setSheetIdInput(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-mono text-xs"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Sheet Tab Name</label>
+                <input
+                  type="text"
+                  value={sheetTabInput}
+                  onChange={e => setSheetTabInput(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-mono text-xs"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">
+                Google Apps Script Web App URL (Deploy script below as &ldquo;Anyone&rdquo; at script.google.com)
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="url"
+                  value={webhookInput}
+                  onChange={e => setWebhookInput(e.target.value)}
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-white font-mono text-xs"
+                />
+                <button
+                  type="button"
+                  disabled={isGoogleBusy}
+                  onClick={handleSaveAndTestGoogle}
+                  className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
+                >
+                  {isGoogleBusy ? 'Testing...' : 'Save & Test Connection'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyAppsScript}
+                  className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  {copiedScript ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedScript ? 'Copied Code.gs' : 'Copy Code.gs'}</span>
+                </button>
+              </div>
+            </div>
+
+            {googleActionMsg && (
+              <div className="p-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-medium">
+                {googleActionMsg}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-semibold tracking-wider">
+              <tr>
+                <th className="px-6 py-3 whitespace-nowrap">Farmer &amp; Plot</th>
+                <th className="px-6 py-3 whitespace-nowrap">Generated</th>
+                <th className="px-6 py-3 whitespace-nowrap">PDF Report</th>
+                <th className="px-6 py-3 whitespace-nowrap">Sync Status</th>
+                <th className="px-6 py-3 text-right whitespace-nowrap">Drive Link / Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-700">
+              {(!googleStatus || googleStatus.recentLogs.length === 0) ? (
+                <tr>
+                  <td colSpan={5} className="px-6 py-6 text-center text-slate-400">
+                    Download any Farmer 14-Page Map PDF to archive it here and push the PDF link to Google Drive &amp; Sheet.
+                  </td>
+                </tr>
+              ) : (
+                googleStatus.recentLogs.map(item => (
+                  <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
+                    <td className="px-6 py-3.5 whitespace-nowrap">
+                      <div className="font-bold text-slate-900">{item.farmerName}</div>
+                      <div className="text-[11px] font-mono text-slate-500 mt-0.5">{item.plotCode} &bull; {item.areaHa} Ha</div>
+                    </td>
+                    <td className="px-6 py-3.5 whitespace-nowrap font-mono text-slate-500">
+                      {item.generatedAt.replace('T', ' ').slice(0, 16)}
+                    </td>
+                    <td className="px-6 py-3.5 whitespace-nowrap">
+                      <a
+                        href={item.localPdfUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-mono text-emerald-700 hover:underline font-semibold"
+                      >
+                        {item.fileName}
+                      </a>
+                    </td>
+                    <td className="px-6 py-3.5 whitespace-nowrap font-semibold">
+                      {item.syncStatus === 'SYNCED' ? (
+                        <span className="text-emerald-700">Synced (Drive + Sheet)</span>
+                      ) : item.syncStatus === 'PENDING_CONFIG' ? (
+                        <span className="text-amber-700">Local Archive (Pending Setup)</span>
+                      ) : (
+                        <span className="text-rose-700" title={item.errorMessage}>Sync Failed</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-3.5 text-right whitespace-nowrap">
+                      {item.driveViewUrl ? (
+                        <a
+                          href={item.driveViewUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+                        >
+                          <span>Open Drive PDF</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleRetryReportSync(item.id)}
+                          disabled={isGoogleBusy}
+                          className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer"
+                        >
+                          <RefreshCw className="w-3 h-3" />
+                          <span>Sync Now</span>
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
 
