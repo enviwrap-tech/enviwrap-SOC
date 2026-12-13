@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ShieldAlert, Clock, LogOut, CheckCircle2, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { ShieldAlert, LogOut, CheckCircle2, ShieldCheck, AlertTriangle } from 'lucide-react';
 
 interface SessionInactivityModalProps {
   onLogout: () => void;
@@ -18,9 +18,8 @@ export const SessionInactivityModal: React.FC<SessionInactivityModalProps> = ({
   userName = 'Authorized User',
   roleName = 'Enterprise MRV'
 }) => {
-  const [isDemoMode, setIsDemoMode] = useState<boolean>(false);
-  const activeTimeout = isDemoMode ? 30 : timeoutSeconds;
-  const activeWarning = isDemoMode ? 15 : warningCountdownSeconds;
+  const activeTimeout = timeoutSeconds;
+  const activeWarning = warningCountdownSeconds;
 
   const [isWarningVisible, setIsWarningVisible] = useState<boolean>(false);
   const [secondsRemaining, setSecondsRemaining] = useState<number>(activeWarning);
@@ -106,28 +105,10 @@ export const SessionInactivityModal: React.FC<SessionInactivityModalProps> = ({
   // Progress percentage for visual countdown bar
   const progressPct = Math.max(0, Math.min(100, (secondsRemaining / activeWarning) * 100));
 
+  if (!isWarningVisible) return null;
+
   return (
     <>
-      {/* Floating Demo Mode Switch Pill */}
-      <div className="fixed bottom-4 right-4 z-50">
-        <button
-          onClick={() => {
-            const nextMode = !isDemoMode;
-            setIsDemoMode(nextMode);
-            setLastActivityTime(Date.now());
-            setIsWarningVisible(false);
-          }}
-          className={`px-3 py-1.5 rounded-full text-[11px] font-mono font-bold shadow-lg border transition-all flex items-center gap-1.5 cursor-pointer ${
-            isDemoMode
-              ? 'bg-amber-500 text-white border-amber-600 animate-pulse'
-              : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
-          }`}
-          title="Toggle between standard 15-minute enterprise idle timeout and 30-second live test countdown"
-        >
-          <Clock className="w-3.5 h-3.5" />
-          <span>Security Timeout: {isDemoMode ? '30s Demo Test' : '15m Enterprise'}</span>
-        </button>
-      </div>
 
       {/* Warning Modal Dialog */}
       {isWarningVisible && (

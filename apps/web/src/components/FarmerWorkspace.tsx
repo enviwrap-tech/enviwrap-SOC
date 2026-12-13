@@ -40,7 +40,6 @@ import { FieldSatelliteModal } from './FieldSatelliteModal.js';
 import { PattaChittaGisModal } from './PattaChittaGisModal.js';
 import { LiveFarmTelemetryDashboard } from './farmer/LiveFarmTelemetryDashboard.js';
 import { SessionInactivityModal } from './security/SessionInactivityModal.js';
-import { ConfidentialityBanner } from './security/ConfidentialityBanner.js';
 import { SecurityAlertDrawer } from './security/SecurityAlertDrawer.js';
 import { CertificateGeneratorView } from './certification/CertificateGeneratorView.js';
 import { getUserAvatarUrl, FALLBACK_AVATAR_SVG } from '../services/userAvatar.js';
@@ -663,12 +662,6 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
 
       {/* RIGHT WORKSPACE: CLEAN MINIMAL TOP HEADER + CONTENT */}
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
-        <ConfidentialityBanner
-          currentRole="FARMER_PORTAL"
-          farmerName={`${currentUser.firstName} ${currentUser.lastName}`}
-          parcelCode={selectedPlot?.plotCode || 'PLT-CBE-ANR-01'}
-        />
-
         {/* Flush Minimal Single-Row Topbar (Zero wrapped buttons) */}
         <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
