@@ -24,9 +24,11 @@ import {
   Radio,
   Lock,
   ShieldCheck,
-  AlertTriangle
+  AlertTriangle,
+  Download
 } from 'lucide-react';
-import { PlotMap } from './gis/PlotMap.js';
+import { PlotMap, PlotMapLayer } from './gis/PlotMap.js';
+import { generateFarmerFieldSatellitePdf } from '../services/farmerSatellitePdfGenerator.js';
 import { ManualPlotDrawer } from './gis/ManualPlotDrawer.js';
 import { RemoteSensingIndicesView } from './RemoteSensingIndicesView.js';
 import { LandTestReportModal } from './LandTestReportModal.js';
@@ -282,6 +284,7 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
   const [isFieldSatelliteModalOpen, setIsFieldSatelliteModalOpen] = useState<boolean>(false);
   const [isPattaChittaModalOpen, setIsPattaChittaModalOpen] = useState<boolean>(false);
   const [isAlertDrawerOpen, setIsAlertDrawerOpen] = useState<boolean>(false);
+  const [activeMapLayer, setActiveMapLayer] = useState<PlotMapLayer>('YIELD_ZONES');
 
   // Robust matching for farmer parcels (always resolves Ramasamy's Annur plots)
   const userFirst = currentUser?.firstName?.toLowerCase() || '';
@@ -300,6 +303,28 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
 
   const displayPlots = matchedPlots.length > 0 ? matchedPlots : DEFAULT_ANNUR_PLOTS;
   const [selectedPlot, setSelectedPlot] = useState<Plot>(displayPlots[0] || DEFAULT_ANNUR_PLOTS[0]);
+
+  const handleDownloadFarmerReportPdf = () => {
+    try {
+      generateFarmerFieldSatellitePdf({
+        farmerName: `${currentUser.firstName} ${currentUser.lastName}`,
+        farmerEmail: currentUser.email,
+        plot: selectedPlot,
+        landReport: landReports[0],
+        advisory: comparisonData?.advisory,
+        activeLayer: activeMapLayer,
+        carbonAccrualTco2e: 18.42
+      });
+      showToast(
+        isTa
+          ? `${selectedPlot.plotCode} நிலத்தின் வரைபடம், 14 குறியீடுகள் & ஆலோசனை PDF பதிவிறக்கப்பட்டது!`
+          : `Downloaded Map, 14 Indices & Advisory PDF for ${selectedPlot.plotCode}!`
+      );
+    } catch (err) {
+      console.error('Failed to generate Farmer PDF:', err);
+      showToast(isTa ? 'PDF உருவாக்குவதில் பிழை ஏற்பட்டுள்ளது.' : 'Failed to generate PDF report.');
+    }
+  };
 
   // Keep selectedPlot synced when displayPlots changes
   useEffect(() => {
@@ -486,6 +511,17 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
             </span>
           </button>
 
+          {/* Download Field + Map + 14 Indices + Advisory PDF Button */}
+          <button
+            type="button"
+            onClick={handleDownloadFarmerReportPdf}
+            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-800 transition-all flex items-center gap-1.5 text-xs font-bold shadow-xs cursor-pointer"
+            title={isTa ? 'வரைபடம், 14 குறியீடுகள் & ஆலோசனை PDF பதிவிறக்கம்' : 'Download Map, 14 Indices & Suggestions PDF'}
+          >
+            <Download className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="hidden sm:inline">{isTa ? 'PDF அறிக்கை' : 'Report PDF'}</span>
+          </button>
+
           {/* Satellite Console Button */}
           <button
             onClick={() => setIsFieldSatelliteModalOpen(true)}
@@ -637,6 +673,8 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
               setIsDrawingPlot(true);
             }}
             onOpenCropHealth={() => setActiveTab('REMOTE_SENSING')}
+            onDownloadPdf={handleDownloadFarmerReportPdf}
+            onMapLayerChange={setActiveMapLayer}
           />
         )}
 
@@ -679,6 +717,8 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
                   plots={displayPlots}
                   selectedPlotId={selectedPlot?.id}
                   onSelectPlot={p => setSelectedPlot(p)}
+                  defaultLayer={activeMapLayer}
+                  onLayerChange={setActiveMapLayer}
                 />
 
                 {/* Plot Cards Selector */}
@@ -864,6 +904,7 @@ export const FarmerWorkspace: React.FC<FarmerWorkspaceProps> = ({
             plotCode={selectedPlot?.plotCode}
             farmerName={`${currentUser.firstName} ${currentUser.lastName}`}
             onOpenGroundComparison={() => setActiveTab('COMPARISON')}
+            onDownloadPdf={handleDownloadFarmerReportPdf}
             language={farmerLang}
             simpleMode={true}
           />

@@ -13,7 +13,8 @@ import {
   ChevronRight,
   Activity,
   Layers,
-  BarChart3
+  BarChart3,
+  Download
 } from 'lucide-react';
 import {
   MultispectralBands,
@@ -34,6 +35,7 @@ interface RemoteSensingIndicesViewProps {
   farmerName?: string;
   initialBands?: MultispectralBands;
   onOpenGroundComparison?: () => void;
+  onDownloadPdf?: () => void;
   language?: FarmerLang;
   simpleMode?: boolean;
 }
@@ -43,6 +45,7 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
   farmerName = 'Ramasamy Gounder',
   initialBands,
   onOpenGroundComparison,
+  onDownloadPdf,
   language: externalLang,
   simpleMode = false
 }) => {
@@ -264,6 +267,17 @@ export const RemoteSensingIndicesView: React.FC<RemoteSensingIndicesViewProps> =
             >
               <span>🔊 {isTa ? 'குரலில் கேட்க' : 'Listen Voice'}</span>
             </button>
+
+            {onDownloadPdf && (
+              <button
+                type="button"
+                onClick={onDownloadPdf}
+                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+              >
+                <Download className="w-4 h-4 text-emerald-400" />
+                <span>{isTa ? 'அறிக்கை PDF' : 'Download PDF Report'}</span>
+              </button>
+            )}
 
             {onOpenGroundComparison && (
               <button

@@ -13,10 +13,11 @@ import {
   Sliders,
   Volume2,
   Building2,
-  Plus
+  Plus,
+  Download
 } from 'lucide-react';
 import { Plot, computePlotVegetationZones } from '@enviwrap/shared-types';
-import { PlotMap } from '../gis/PlotMap.js';
+import { PlotMap, PlotMapLayer } from '../gis/PlotMap.js';
 import { FarmerLang, speakFarmerText } from '../../services/farmerI18n.js';
 
 interface LiveFarmTelemetryDashboardProps {
@@ -29,6 +30,8 @@ interface LiveFarmTelemetryDashboardProps {
   onOpenPattaChitta?: () => void;
   onOpenPlotter?: () => void;
   onOpenCropHealth?: () => void;
+  onDownloadPdf?: () => void;
+  onMapLayerChange?: (layer: PlotMapLayer) => void;
 }
 
 export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProps> = ({
@@ -40,7 +43,9 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
   onOpenSatelliteConsole,
   onOpenPattaChitta,
   onOpenPlotter,
-  onOpenCropHealth
+  onOpenCropHealth,
+  onDownloadPdf,
+  onMapLayerChange
 }) => {
   const isTa = language === 'ta';
   const [showTechnicalDetails, setShowTechnicalDetails] = useState(false);
@@ -130,6 +135,17 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
               <Volume2 className="w-4 h-4" />
               <span>{isTa ? 'ஆலோசனையை குரலில் கேட்க' : 'Listen in Voice'}</span>
             </button>
+
+            {onDownloadPdf && (
+              <button
+                type="button"
+                onClick={onDownloadPdf}
+                className="px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
+              >
+                <Download className="w-4 h-4 text-emerald-400" />
+                <span>{isTa ? 'முழு வயல் அறிக்கை (PDF)' : 'Download Field Report (PDF)'}</span>
+              </button>
+            )}
 
             {onOpenPlotter && (
               <button
@@ -316,6 +332,7 @@ export const LiveFarmTelemetryDashboard: React.FC<LiveFarmTelemetryDashboardProp
           plots={displayPlots}
           selectedPlotId={selectedPlot.id}
           onSelectPlot={p => onSelectPlot && onSelectPlot(p)}
+          onLayerChange={onMapLayerChange}
         />
       </div>
 
