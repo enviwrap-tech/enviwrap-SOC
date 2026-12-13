@@ -1326,16 +1326,16 @@ function AppContent() {
                         setActiveTab(tab.id);
                         setIsMobileSidebarOpen(false);
                       }}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs transition-all group cursor-pointer ${
+                      className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap ${
                         isActive
-                          ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold shadow-sm shadow-emerald-600/20'
-                          : 'text-slate-600 hover:text-emerald-900 hover:bg-emerald-50/80 font-medium'
+                          ? 'bg-emerald-50 text-emerald-800 font-bold border-l-4 border-emerald-600'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
                       }`}
                       title={isSidebarCollapsed ? `${tab.label} — ${tab.description}` : tab.description}
                     >
                       <Icon
-                        className={`w-4 h-4 min-w-4 transition-transform group-hover:scale-110 ${
-                          isActive ? 'text-white' : 'text-slate-400 group-hover:text-slate-700'
+                        className={`w-4 h-4 min-w-4 shrink-0 ${
+                          isActive ? 'text-emerald-700' : 'text-slate-400'
                         }`}
                       />
                       {!isSidebarCollapsed && (
@@ -1343,12 +1343,12 @@ function AppContent() {
                       )}
                       {!isSidebarCollapsed && tab.badge !== undefined && tab.badge > 0 && (
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`text-[11px] font-bold shrink-0 ${
                             isActive
-                              ? 'bg-white/20 text-white'
+                              ? 'text-emerald-800'
                               : tab.id === 'REVIEW_APPROVALS'
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-slate-200 text-slate-700'
+                              ? 'text-amber-700'
+                              : 'text-slate-500'
                           }`}
                         >
                           {tab.badge}
@@ -1384,81 +1384,78 @@ function AppContent() {
 
       {/* Main Content Area */}
       <div className="relative z-10 flex-1 flex flex-col min-w-0">
-        {/* Unified Floating SaaS Workspace Header (Matches Home Page Style) */}
-        <header className="sticky top-3 z-30 px-4 sm:px-6 pt-3">
-          <div className="max-w-[1600px] mx-auto h-16 px-4 sm:px-5 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-[0_8px_30px_rgba(15,23,42,0.06)] flex items-center justify-between gap-4">
-            {/* Left: Mobile Toggle + Clean Breadcrumb */}
-            <div className="flex items-center gap-2.5 min-w-0">
+        {/* Clean Flush Full-Width Workspace Header */}
+        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between gap-4 shrink-0">
+          {/* Left: Mobile Toggle + Crisp 1-Line Page Title */}
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              onClick={() => setIsMobileSidebarOpen(true)}
+              className="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs min-w-0">
+              <span className="text-slate-400 hidden lg:inline font-medium whitespace-nowrap">
+                {currentGroupMeta?.title}
+              </span>
+              <span className="text-slate-300 hidden lg:inline">/</span>
+              <span className="text-slate-900 font-extrabold text-sm truncate whitespace-nowrap">
+                {currentTabLabel}
+              </span>
+            </nav>
+          </div>
+
+          {/* Center: Clean Search Field */}
+          <div className="flex-1 max-w-sm hidden xl:block">
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(true)}
+              className="flex items-center w-full px-3.5 py-2 text-xs text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl cursor-pointer transition-colors"
+            >
+              <Search className="w-3.5 h-3.5 text-slate-400 mr-2 shrink-0" />
+              <span className="flex-1 text-left truncate">
+                {isTa ? 'விவசாயிகள், நிலங்கள் தேட...' : 'Search farmers, plots, batches...'}
+              </span>
+              <kbd className="text-[10px] font-mono text-slate-400 ml-2">⌘K</kbd>
+            </button>
+          </div>
+
+          {/* Right: Language Switch + Action + Notifications + Profile + Sign Out */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            {/* Universal EN / தமிழ் Switcher */}
+            <div className="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-xs font-bold shrink-0">
               <button
                 type="button"
-                aria-label="Open navigation menu"
-                onClick={() => setIsMobileSidebarOpen(true)}
-                className="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                onClick={() => setLang('en')}
+                className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  !isTa ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                <Menu className="w-4 h-4" />
+                EN
               </button>
-
-              <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs truncate text-slate-500">
-                <span className="text-slate-400 hidden sm:inline font-medium truncate">
-                  {currentGroupMeta?.title}
-                </span>
-                <span className="text-slate-300 hidden sm:inline">/</span>
-                <span className="text-slate-900 font-bold truncate text-xs">
-                  {currentTabLabel}
-                </span>
-              </nav>
-            </div>
-
-            {/* Center: Single Pill Search Trigger */}
-            <div className="flex-1 max-w-md hidden md:block">
               <button
                 type="button"
-                onClick={() => setIsSearchOpen(true)}
-                className="flex items-center w-full px-4 py-2 text-xs text-slate-500 bg-slate-100/80 hover:bg-slate-100 border border-slate-200/70 rounded-full cursor-pointer transition-colors"
+                onClick={() => setLang('ta')}
+                className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  isTa ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
               >
-                <Search className="w-3.5 h-3.5 text-slate-400 mr-2.5 shrink-0" />
-                <span className="flex-1 text-left truncate text-slate-500">
-                  {isTa ? 'விவசாயிகள், நிலங்கள், தொகுப்புகளைத் தேட...' : 'Search farmers, plots, batches...'}
-                </span>
-                <kbd className="hidden lg:inline-flex items-center px-2 py-0.5 text-[10px] font-mono text-slate-500 bg-white border border-slate-200 rounded-full">
-                  ⌘K
-                </kbd>
+                தமிழ்
               </button>
             </div>
-
-            {/* Right: Language Toggle + Action + Notification + Profile Pill */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              {/* Universal EN / தமிழ் Switcher across ALL Logins */}
-              <div className="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-0.5 text-[11px] font-bold">
-                <button
-                  type="button"
-                  onClick={() => setLang('en')}
-                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                    !isTa ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-white'
-                  }`}
-                >
-                  EN
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLang('ta')}
-                  className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                    isTa ? 'bg-emerald-600 text-white shadow-2xs' : 'text-slate-600 hover:bg-white'
-                  }`}
-                >
-                  தமிழ்
-                </button>
-              </div>
 
             {/* Quick Action Dropdown */}
             <div className="relative">
               <button
                 onClick={() => setIsQuickActionMenuOpen(!isQuickActionMenuOpen)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>{isTa ? 'செயல்' : 'Action'}</span>
-                <ChevronDown className="w-3 h-3 opacity-70" />
+                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <span>{isTa ? 'விரைவு செயல்' : 'Quick Action'}</span>
+                <ChevronDown className="w-3 h-3 opacity-80 shrink-0" />
               </button>
 
               {/* Action Dropdown */}
@@ -1625,15 +1622,15 @@ function AppContent() {
             </div>
 
             {/* Notifications */}
-            <div className="relative">
+            <div className="relative shrink-0">
               <button
                 onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer relative"
                 title="Notifications"
               >
                 <Bell className="w-4 h-4" />
                 {pendingReviewsCount > 0 && (
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-emerald-600 ring-2 ring-white"></span>
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-600" />
                 )}
               </button>
 
@@ -1657,35 +1654,34 @@ function AppContent() {
               )}
             </div>
 
-            {/* User Profile Pill with Real Profile Picture */}
-            <div className="hidden sm:flex items-center gap-2.5 pl-1.5 pr-2 py-1 rounded-full bg-slate-50/90 border border-slate-200/80">
+            {/* Clean Inline User Profile + Sign Out */}
+            <div className="hidden sm:flex items-center gap-3 pl-3 border-l border-slate-200 shrink-0">
               <img
                 src={getUserAvatarUrl(currentUser.role)}
                 onError={e => {
                   (e.currentTarget as HTMLImageElement).src = FALLBACK_AVATAR_SVG;
                 }}
                 alt={`${currentUser.firstName} ${currentUser.lastName}`}
-                className="w-8 h-8 rounded-full object-cover ring-2 ring-emerald-500/30 bg-white"
+                className="w-8 h-8 rounded-full object-cover border border-slate-200 bg-white shrink-0"
               />
-              <div className="text-left leading-tight hidden lg:block pr-1">
-                <div className="text-xs font-bold text-slate-900 truncate max-w-[160px]">
+              <div className="text-left leading-tight hidden lg:block">
+                <div className="text-xs font-bold text-slate-900 whitespace-nowrap">
                   {currentUser.firstName} {currentUser.lastName}
                 </div>
-                <div className="text-[10px] text-emerald-700 font-semibold truncate max-w-[160px]">
+                <div className="text-[11px] text-emerald-700 font-semibold whitespace-nowrap">
                   {isTa ? (ROLE_TITLE_TA[currentUser.role] || permissions.roleTitle) : permissions.roleTitle}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                title="Sign out"
-                aria-label="Sign out"
+                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-rose-700 hover:bg-rose-50 border border-slate-200 transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                title={isTa ? 'வெளியேறு' : 'Sign out'}
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-3.5 h-3.5 shrink-0" />
+                <span>{isTa ? 'வெளியேறு' : 'Sign Out'}</span>
               </button>
             </div>
-          </div>
           </div>
         </header>
 

@@ -123,7 +123,7 @@ export const PublicSiteHeader: React.FC<PublicSiteHeaderProps> = ({ activePage, 
             <img
               src="/images/enviwrap-logo.png"
               alt="ENVIWRAP"
-              className="h-10 w-10 rounded-xl object-contain bg-white p-0.5 border border-slate-200/80 shadow-2xs group-hover:scale-105 transition-transform shrink-0"
+              className="h-10 w-10 rounded-xl object-contain bg-white p-0.5 border border-slate-200 shrink-0"
             />
             <div className="flex items-center gap-2.5">
               <span className="font-black text-base sm:text-lg tracking-tight text-slate-900">
